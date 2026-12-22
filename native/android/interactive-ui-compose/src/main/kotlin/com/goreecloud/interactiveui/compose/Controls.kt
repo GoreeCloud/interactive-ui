@@ -11,6 +11,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -41,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.goreecloud.interactiveui.ValueType
 import com.goreecloud.interactiveui.ViewNode
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 private fun ViewNode.number(name: String): Double? = (props[name] as? Number)?.toDouble()
@@ -139,7 +141,7 @@ internal fun InterfaceScope.NumberInput(node: ViewNode) {
 /** Accepts a decimal comma, because many keyboards offer only that. */
 internal fun parseNumber(text: String, whole: Boolean): Any? {
     val plain = text.trim().let { if ('.' in it) it else it.replace(',', '.') }
-    if (!plain.matches(Regex("[-+]?(\\d+\\.?\\d*|\\.\\d+)"))) return null
+    if (!plain.matches(Regex("[-+]?([0-9]+\\.?[0-9]*|\\.[0-9]+)"))) return null
     return (if (whole) plain.toLongOrNull() else null) ?: plain.toDoubleOrNull()
 }
 
@@ -148,7 +150,7 @@ internal fun snap(position: Double, min: Double, max: Double, step: Double?): Do
     if (step == null || step <= 0) return position.coerceIn(min, max)
     val snapped = min + ((position - min) / step).roundToLong() * step
     // Removes noise such as 0.30000000000000004.
-    val tidy = (snapped * 1e9).let { if (kotlin.math.abs(it) < 9e15) it.roundToLong() / 1e9 else snapped }
+    val tidy = (snapped * 1e9).let { if (abs(it) < 9e15) it.roundToLong() / 1e9 else snapped }
     return if (tidy > max) (tidy - step).coerceAtLeast(min) else tidy.coerceAtLeast(min)
 }
 

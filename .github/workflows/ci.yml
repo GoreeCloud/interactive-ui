@@ -183,9 +183,9 @@ jobs:
       - name: Test on this computer and build
         working-directory: native/android
         run: >
-          gradle --no-daemon --console=plain
+          gradle --no-daemon --console=plain --continue
           :interactive-ui:testDebugUnitTest :interactive-ui:lintDebug
-          :interactive-ui-compose:lintDebug
+          :interactive-ui-compose:testDebugUnitTest :interactive-ui-compose:lintDebug
           :example:testDebugUnitTest :example:lintDebug :example:assembleDebug
       - name: Check the installable app
         run: |
