@@ -1,0 +1,2 @@
+// expect: duplicate-name 2:51
+interface A version "1" { state { a: integer = 1; a: number = 2 } }

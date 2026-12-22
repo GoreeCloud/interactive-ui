@@ -1,0 +1,2 @@
+// expect: missing-property 2:34
+interface A version "1" { view { Metric("Only a label") } }

@@ -1,0 +1,19 @@
+{
+  "interactiveui": "0.1",
+  "name": "Note",
+  "version": "1.0",
+  "state": [],
+  "computed": [],
+  "view": [
+    {
+      "id": "$0",
+      "component": "Text",
+      "props": {
+        "text": {
+          "value": "Text is enough when no interaction is needed."
+        }
+      }
+    }
+  ],
+  "actions": []
+}

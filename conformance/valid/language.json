@@ -1,0 +1,617 @@
+{
+  "interactiveui": "0.1",
+  "name": "Language",
+  "version": "0.1-test+1",
+  "state": [
+    {
+      "name": "n",
+      "type": "integer",
+      "initial": -7
+    },
+    {
+      "name": "x",
+      "type": "number",
+      "initial": 2.5
+    },
+    {
+      "name": "whole",
+      "type": "number",
+      "initial": 3.0
+    },
+    {
+      "name": "yes",
+      "type": "boolean",
+      "initial": true
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "initial": "Quote \" slash \\ tab \t 😀 مرحبا"
+    },
+    {
+      "name": "items",
+      "type": "list",
+      "initial": [
+        1,
+        2.5,
+        -3
+      ]
+    },
+    {
+      "name": "rows",
+      "type": "list",
+      "initial": [
+        [
+          "a",
+          1
+        ],
+        [
+          "b",
+          2
+        ]
+      ]
+    }
+  ],
+  "computed": [
+    {
+      "name": "precedence",
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "value": 1
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "value": 2
+                  },
+                  {
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "rem",
+            "args": [
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "value": 4
+                  },
+                  {
+                    "value": 2
+                  }
+                ]
+              },
+              {
+                "value": 3
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "grouped",
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "value": 1
+              },
+              {
+                "value": 2
+              }
+            ]
+          },
+          {
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "left",
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "sub",
+            "args": [
+              {
+                "value": 10
+              },
+              {
+                "value": 4
+              }
+            ]
+          },
+          {
+            "value": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "logic",
+      "expr": {
+        "op": "or",
+        "args": [
+          {
+            "op": "and",
+            "args": [
+              {
+                "ref": "yes"
+              },
+              {
+                "op": "not",
+                "args": [
+                  {
+                    "op": "gt",
+                    "args": [
+                      {
+                        "ref": "n"
+                      },
+                      {
+                        "value": 0
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "and",
+            "args": [
+              {
+                "op": "le",
+                "args": [
+                  {
+                    "ref": "x"
+                  },
+                  {
+                    "value": 2.5
+                  }
+                ]
+              },
+              {
+                "op": "ne",
+                "args": [
+                  {
+                    "ref": "n"
+                  },
+                  {
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "same",
+      "expr": {
+        "op": "or",
+        "args": [
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "eq",
+                "args": [
+                  {
+                    "ref": "text"
+                  },
+                  {
+                    "value": "x"
+                  }
+                ]
+              },
+              {
+                "op": "ge",
+                "args": [
+                  {
+                    "ref": "x"
+                  },
+                  {
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "lt",
+            "args": [
+              {
+                "ref": "n"
+              },
+              {
+                "ref": "x"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "choice",
+      "expr": {
+        "op": "if",
+        "args": [
+          {
+            "op": "lt",
+            "args": [
+              {
+                "ref": "n"
+              },
+              {
+                "value": 0
+              }
+            ]
+          },
+          {
+            "value": "negative"
+          },
+          {
+            "op": "if",
+            "args": [
+              {
+                "op": "eq",
+                "args": [
+                  {
+                    "ref": "n"
+                  },
+                  {
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "value": "zero"
+              },
+              {
+                "value": "positive"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "mixed",
+      "expr": {
+        "op": "if",
+        "args": [
+          {
+            "ref": "yes"
+          },
+          {
+            "ref": "n"
+          },
+          {
+            "ref": "x"
+          }
+        ]
+      }
+    },
+    {
+      "name": "remainder",
+      "expr": {
+        "op": "rem",
+        "args": [
+          {
+            "ref": "n"
+          },
+          {
+            "value": 4
+          }
+        ]
+      }
+    },
+    {
+      "name": "functions",
+      "expr": {
+        "list": [
+          {
+            "call": "abs",
+            "args": [
+              {
+                "ref": "n"
+              }
+            ]
+          },
+          {
+            "call": "avg",
+            "args": [
+              {
+                "ref": "items"
+              }
+            ]
+          },
+          {
+            "call": "ceil",
+            "args": [
+              {
+                "ref": "x"
+              }
+            ]
+          },
+          {
+            "call": "clamp",
+            "args": [
+              {
+                "ref": "n"
+              },
+              {
+                "value": 0
+              },
+              {
+                "value": 10
+              }
+            ]
+          },
+          {
+            "call": "count",
+            "args": [
+              {
+                "ref": "items"
+              }
+            ]
+          },
+          {
+            "call": "floor",
+            "args": [
+              {
+                "ref": "x"
+              }
+            ]
+          },
+          {
+            "call": "length",
+            "args": [
+              {
+                "ref": "text"
+              }
+            ]
+          },
+          {
+            "call": "max",
+            "args": [
+              {
+                "ref": "n"
+              },
+              {
+                "ref": "x"
+              },
+              {
+                "value": 1
+              }
+            ]
+          },
+          {
+            "call": "min",
+            "args": [
+              {
+                "ref": "n"
+              },
+              {
+                "ref": "x"
+              }
+            ]
+          },
+          {
+            "call": "pow",
+            "args": [
+              {
+                "value": 2
+              },
+              {
+                "value": -2
+              }
+            ]
+          },
+          {
+            "call": "round",
+            "args": [
+              {
+                "ref": "x"
+              }
+            ]
+          },
+          {
+            "call": "round",
+            "args": [
+              {
+                "value": 3.14159
+              },
+              {
+                "value": 2
+              }
+            ]
+          },
+          {
+            "call": "sqrt",
+            "args": [
+              {
+                "value": 16
+              }
+            ]
+          },
+          {
+            "call": "sum",
+            "args": [
+              {
+                "ref": "items"
+              }
+            ]
+          },
+          {
+            "op": "neg",
+            "args": [
+              {
+                "ref": "n"
+              }
+            ]
+          },
+          {
+            "op": "neg",
+            "args": [
+              {
+                "op": "neg",
+                "args": [
+                  {
+                    "ref": "n"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "joined",
+      "expr": {
+        "call": "concat",
+        "args": [
+          {
+            "ref": "n"
+          },
+          {
+            "value": " "
+          },
+          {
+            "ref": "x"
+          },
+          {
+            "value": " "
+          },
+          {
+            "ref": "yes"
+          },
+          {
+            "value": " "
+          },
+          {
+            "call": "format",
+            "args": [
+              {
+                "value": 1.005
+              },
+              {
+                "value": 1
+              }
+            ]
+          },
+          {
+            "value": " "
+          },
+          {
+            "call": "format",
+            "args": [
+              {
+                "value": -0.001
+              },
+              {
+                "value": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "view": [
+    {
+      "id": "$0",
+      "component": "Text",
+      "props": {
+        "text": {
+          "ref": "joined"
+        }
+      }
+    },
+    {
+      "id": "$1",
+      "component": "Text",
+      "props": {
+        "text": {
+          "ref": "choice"
+        }
+      }
+    },
+    {
+      "id": "$2",
+      "component": "Chart",
+      "props": {
+        "kind": {
+          "value": "line"
+        },
+        "label": {
+          "value": "Functions"
+        },
+        "labels": {
+          "ref": "functions"
+        },
+        "values": {
+          "ref": "functions"
+        }
+      }
+    },
+    {
+      "id": "$3",
+      "component": "Table",
+      "props": {
+        "columns": {
+          "value": [
+            "Name",
+            "Value"
+          ]
+        },
+        "label": {
+          "value": "Rows"
+        },
+        "rows": {
+          "ref": "rows"
+        }
+      }
+    },
+    {
+      "id": "$4",
+      "component": "Column",
+      "props": {},
+      "children": [
+        {
+          "id": "$4.0",
+          "component": "Row",
+          "props": {}
+        },
+        {
+          "id": "$4.1",
+          "component": "Text",
+          "props": {
+            "text": {
+              "ref": "precedence"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "actions": []
+}

@@ -1,0 +1,2 @@
+// expect: duplicate-name 2:51
+interface A version "1" { view { Row(id: "a") { } Row(id: "a") { } } }

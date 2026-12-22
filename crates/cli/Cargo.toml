@@ -1,0 +1,19 @@
+[package]
+name = "interactive-ui-cli"
+description = "Validate, compile and preview InteractiveUI interfaces"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "iui"
+path = "src/main.rs"
+
+[dependencies]
+interactive-ui-core = { path = "../core", version = "0.1.0-alpha.1" }
+
+[lints]
+workspace = true

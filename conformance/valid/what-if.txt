@@ -1,0 +1,9 @@
+# Three-year savings
+Monthly amount: 150 (0 to 100000)
+Yearly return: 4.5 % (0 to 15)
+Show details: no
+Balance: 5900.74
+Balance by year (chart)
+  Year 1: 1881
+  Year 2: 3846.64
+  Year 3: 5900.74

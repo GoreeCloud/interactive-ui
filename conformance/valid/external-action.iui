@@ -1,0 +1,17 @@
+// The interface can only ask. A host-owned broker decides what happens.
+interface ServiceControls version "0.1" {
+  state { service: string = "photos"; reason: string = ""; count: integer = 0 }
+  view {
+    Section("Service") {
+      Select("Service", options: ["photos", "notes"], bind: service)
+      TextInput("Reason", bind: reason, maxLength: 80, placeholder: "Why?")
+      Button("Restart", id: "restart", action: restart, tone: "danger", disabled: length(reason) == 0)
+    }
+    Text(concat("Requests made: ", count))
+  }
+  action restart {
+    count = count + 1
+    request("service.restart", service: service, reason: reason, attempt: count)
+    state.reset(reason)
+  }
+}

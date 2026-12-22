@@ -1,0 +1,2 @@
+// expect: unknown-reference 2:65
+interface A version "1" { computed { b = 1 } action change    { b = 2 } }

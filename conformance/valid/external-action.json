@@ -1,0 +1,154 @@
+{
+  "interactiveui": "0.1",
+  "name": "ServiceControls",
+  "version": "0.1",
+  "state": [
+    {
+      "name": "service",
+      "type": "string",
+      "initial": "photos"
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "initial": ""
+    },
+    {
+      "name": "count",
+      "type": "integer",
+      "initial": 0
+    }
+  ],
+  "computed": [],
+  "view": [
+    {
+      "id": "$0",
+      "component": "Section",
+      "props": {
+        "title": {
+          "value": "Service"
+        }
+      },
+      "children": [
+        {
+          "id": "$0.0",
+          "component": "Select",
+          "props": {
+            "label": {
+              "value": "Service"
+            },
+            "options": {
+              "value": [
+                "photos",
+                "notes"
+              ]
+            }
+          },
+          "bind": "service"
+        },
+        {
+          "id": "$0.1",
+          "component": "TextInput",
+          "props": {
+            "label": {
+              "value": "Reason"
+            },
+            "maxLength": {
+              "value": 80
+            },
+            "placeholder": {
+              "value": "Why?"
+            }
+          },
+          "bind": "reason"
+        },
+        {
+          "id": "restart",
+          "component": "Button",
+          "props": {
+            "disabled": {
+              "op": "eq",
+              "args": [
+                {
+                  "call": "length",
+                  "args": [
+                    {
+                      "ref": "reason"
+                    }
+                  ]
+                },
+                {
+                  "value": 0
+                }
+              ]
+            },
+            "label": {
+              "value": "Restart"
+            },
+            "tone": {
+              "value": "danger"
+            }
+          },
+          "action": "restart"
+        }
+      ]
+    },
+    {
+      "id": "$1",
+      "component": "Text",
+      "props": {
+        "text": {
+          "call": "concat",
+          "args": [
+            {
+              "value": "Requests made: "
+            },
+            {
+              "ref": "count"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "actions": [
+    {
+      "name": "restart",
+      "do": [
+        {
+          "set": "count",
+          "to": {
+            "op": "add",
+            "args": [
+              {
+                "ref": "count"
+              },
+              {
+                "value": 1
+              }
+            ]
+          }
+        },
+        {
+          "request": "service.restart",
+          "with": {
+            "attempt": {
+              "ref": "count"
+            },
+            "reason": {
+              "ref": "reason"
+            },
+            "service": {
+              "ref": "service"
+            }
+          }
+        },
+        {
+          "reset": [
+            "reason"
+          ]
+        }
+      ]
+    }
+  ]
+}

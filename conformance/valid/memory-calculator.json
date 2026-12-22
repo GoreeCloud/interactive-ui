@@ -1,0 +1,222 @@
+{
+  "interactiveui": "0.1",
+  "name": "MemoryCalculator",
+  "version": "0.1",
+  "state": [
+    {
+      "name": "services",
+      "type": "integer",
+      "initial": 12
+    },
+    {
+      "name": "memoryPerService",
+      "type": "integer",
+      "initial": 384
+    },
+    {
+      "name": "capacity",
+      "type": "integer",
+      "initial": 16
+    }
+  ],
+  "computed": [
+    {
+      "name": "required",
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "ref": "services"
+                  },
+                  {
+                    "ref": "memoryPerService"
+                  }
+                ]
+              },
+              {
+                "value": 1024
+              }
+            ]
+          },
+          {
+            "value": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "utilization",
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "required"
+              },
+              {
+                "ref": "capacity"
+              }
+            ]
+          },
+          {
+            "value": 100
+          }
+        ]
+      }
+    }
+  ],
+  "view": [
+    {
+      "id": "$0",
+      "component": "Heading",
+      "props": {
+        "text": {
+          "value": "Memory calculator"
+        }
+      }
+    },
+    {
+      "id": "$1",
+      "component": "Metric",
+      "props": {
+        "label": {
+          "value": "Required memory"
+        },
+        "unit": {
+          "value": "GiB"
+        },
+        "value": {
+          "ref": "required"
+        }
+      }
+    },
+    {
+      "id": "$2",
+      "component": "Slider",
+      "props": {
+        "label": {
+          "value": "Services"
+        },
+        "max": {
+          "value": 80
+        },
+        "min": {
+          "value": 1
+        }
+      },
+      "bind": "services"
+    },
+    {
+      "id": "$3",
+      "component": "Slider",
+      "props": {
+        "label": {
+          "value": "Memory per service"
+        },
+        "max": {
+          "value": 4096
+        },
+        "min": {
+          "value": 64
+        },
+        "step": {
+          "value": 64
+        },
+        "unit": {
+          "value": "MiB"
+        }
+      },
+      "bind": "memoryPerService"
+    },
+    {
+      "id": "$4",
+      "component": "Progress",
+      "props": {
+        "label": {
+          "value": "Capacity used"
+        },
+        "max": {
+          "value": 100
+        },
+        "value": {
+          "ref": "utilization"
+        }
+      }
+    },
+    {
+      "id": "$5",
+      "component": "When",
+      "props": {
+        "condition": {
+          "op": "gt",
+          "args": [
+            {
+              "ref": "required"
+            },
+            {
+              "ref": "capacity"
+            }
+          ]
+        }
+      },
+      "children": [
+        {
+          "id": "$5.0",
+          "component": "Warning",
+          "props": {
+            "text": {
+              "value": "Memory capacity exceeded"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "$6",
+      "component": "Else",
+      "props": {},
+      "children": [
+        {
+          "id": "$6.0",
+          "component": "Status",
+          "props": {
+            "text": {
+              "value": "Fits in memory"
+            },
+            "tone": {
+              "value": "success"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "component": "Button",
+      "props": {
+        "label": {
+          "value": "Reset"
+        }
+      },
+      "action": "reset"
+    }
+  ],
+  "actions": [
+    {
+      "name": "reset",
+      "do": [
+        {
+          "reset": []
+        }
+      ]
+    }
+  ]
+}

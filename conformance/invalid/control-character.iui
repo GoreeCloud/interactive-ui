@@ -1,0 +1,2 @@
+// expect: unsafe-text 2:39
+interface A version "1" { view { Text("\u{1B}[2J") } }

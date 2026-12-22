@@ -1,0 +1,2 @@
+// expect: invalid-structure 2:36
+interface A version "1" { view { } state { } }

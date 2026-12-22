@@ -1,0 +1,2 @@
+// expect: unknown-action 2:34
+interface A version "1" { view { Button("Go", action: gone) } }

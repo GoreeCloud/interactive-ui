@@ -1,0 +1,7 @@
+# Memory calculator
+Required memory: 6.5 GiB
+Services: 12 (1 to 80)
+Memory per service: 384 MiB (64 to 4096)
+Capacity used: 40.625 of 100
+Fits in memory
+[Reset]
