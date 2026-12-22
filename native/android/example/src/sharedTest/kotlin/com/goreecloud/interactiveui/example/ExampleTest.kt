@@ -2,8 +2,10 @@ package com.goreecloud.interactiveui.example
 
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -17,6 +19,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -30,6 +33,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -64,7 +68,27 @@ class ExampleTest {
     }
 
     private fun appears(text: String) {
-        compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        } catch (e: ComposeTimeoutException) {
+            throw AssertionError("\"$text\" did not appear in:\n${compose.onAllNodes(isRoot()).printToString()}", e)
+        }
+    }
+
+    /** Gives a reason and presses Restart, which the interface counts. */
+    private fun requestRestart() {
+        field("Reason").performScrollTo().performTextInput("Slow")
+        // The keyboard moves the page while it opens, so a tap could miss.
+        var last: Rect? = null
+        var still = 0
+        while (still < 10) {
+            val now = button("Restart").performScrollTo().fetchSemanticsNode().boundsInRoot
+            still = if (now == last) still + 1 else 0
+            last = now
+            Thread.sleep(50)
+        }
+        button("Restart").performClick()
+        appears("Requests made: 1")
     }
 
     @Test
@@ -144,8 +168,7 @@ class ExampleTest {
     fun anActionRunsOnlyAfterConfirming() {
         show("external-action")
         button("Restart").performScrollTo().assertIsNotEnabled()
-        field("Reason").performScrollTo().performTextInput("Slow")
-        button("Restart").performScrollTo().performClick()
+        requestRestart()
         compose.onNode(isDialog()).assertExists()
         compose.onNodeWithText("Restart a service").assertIsDisplayed()
         compose.onNodeWithText("reason").assertTextContains("Slow")
@@ -159,8 +182,7 @@ class ExampleTest {
     @Test
     fun cancellingDeclines() {
         show("external-action")
-        field("Reason").performScrollTo().performTextInput("Slow")
-        button("Restart").performScrollTo().performClick()
+        requestRestart()
         button("Cancel").performClick()
         appears("service.restart: you declined")
     }
@@ -169,8 +191,7 @@ class ExampleTest {
     fun aRevokedPermissionIsDeniedWithoutAsking() {
         show("external-action")
         button("Forbid restarts").performClick()
-        field("Reason").performScrollTo().performTextInput("Slow")
-        button("Restart").performScrollTo().performClick()
+        requestRestart()
         appears("service.restart: denied, this interface may not use the action")
         compose.onNode(isDialog()).assertDoesNotExist()
     }
