@@ -34,6 +34,10 @@ finish() {
     free -m
     sudo dmesg | grep -iE "out of memory|killed process|segfault|traps:" | tail -10 || true
     tail -60 "$RUNNER_TEMP/emulator.log"
+    echo "Last crashes and low-memory reports on the device:"
+    grep -E " F (DEBUG|libc) |AndroidRuntime|lowmemorykiller|am_crash|ANR in|Force stopping|has died" "$RUNNER_TEMP/device.log" | tail -80
+    echo "End of the device log:"
+    tail -40 "$RUNNER_TEMP/device.log"
   fi >&2
   "$adb" emu kill > /dev/null 2>&1 || kill "$emulator" 2> /dev/null || true
   exit "$status"
@@ -49,5 +53,7 @@ done
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   "$adb" shell settings put global "$scale" 0
 done
+"$adb" logcat -G 16M
+"$adb" logcat -v threadtime > "$RUNNER_TEMP/device.log" 2>&1 &
 echo "Android $("$adb" shell getprop ro.build.version.release), page size $("$adb" shell getconf PAGE_SIZE)"
 "$@"
