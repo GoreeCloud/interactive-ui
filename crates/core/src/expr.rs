@@ -140,7 +140,7 @@ pub enum EvalError {
     EmptyList,
     TextTooLong,
     BudgetExhausted,
-    /// The expression depends on a computed value that has no value itself.
+    /// The expression uses a name that has no value.
     Unavailable,
 }
 

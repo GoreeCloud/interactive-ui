@@ -1,13 +1,13 @@
 # Planned features
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T11:51:31+00:00.
+Internal document revision: rev.2. External document version: 0.1.0. Last edited: 2026-12-22T12:27:32+00:00.
 
 None of these exist yet. Order and gates are in the [roadmap](ROADMAP.md).
 
 | Priority | Capability | Accepted when |
 | --- | --- | --- |
-| Next | WebAssembly binding and TypeScript SDK | Browser and Node tests give the same results as the Rust fixtures |
-| Next | React renderer with GoreeCloud UI adapter | Keyboard, screen reader, contrast and reduced-motion checks pass in real browsers |
+| Next | Screen reader and real-device review of the React renderer | Findings recorded and fixed on named devices |
+| Next | Component contracts registered from TypeScript | A host component is validated like a standard one |
 | Next | GoreeCloud AI integration | Text and interface stream together; denied, declined and revoked actions are shown correctly |
 | Next | Changing a delivered interface | Atomic, revision-checked changes keep unrelated state |
 | Then | Repeated components, dates, decimals and localization | Specified, bounded and identical on every platform |

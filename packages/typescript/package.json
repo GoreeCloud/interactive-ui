@@ -1,0 +1,24 @@
+{
+  "name": "@goreecloud/interactive-ui",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Run InteractiveUI interfaces in browsers and Node",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GoreeCloud/interactive-ui.git",
+    "directory": "packages/typescript"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "engines": { "node": ">=22" },
+  "files": ["dist"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./interactive-ui.wasm": "./dist/interactive-ui.wasm"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

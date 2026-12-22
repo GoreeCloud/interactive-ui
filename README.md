@@ -1,10 +1,10 @@
 # InteractiveUI
 
-Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-22T11:49:03+00:00.
+Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T12:27:32+00:00.
 
 Open-source, model-agnostic intelligent and generative UI infrastructure for AI agents, applications and services.
 
-**Status: pre-alpha.** The core compiler, runtime and command-line tool work and are tested. There is no graphical renderer, SDK package, AI integration or release yet, and the format can still change.
+**Status: pre-alpha.** The compiler, runtime, command-line tool, TypeScript SDK and React renderer work and are tested. There is no AI integration, published package or release yet, and the format can still change.
 
 An interface is described as data, checked completely, and drawn by the host application with its own components. It can calculate locally and react to input without another model request. It cannot run code or reach the network, and it can only *ask* the host for anything outside itself.
 
@@ -22,7 +22,7 @@ interface MemoryCalculator version "0.1" {
 
 ## Try it
 
-You need Rust 1.85 or later. There are no other dependencies.
+The command needs Rust 1.85 or later and nothing else.
 
 ```text
 cargo run --bin iui -- preview conformance/valid/memory-calculator.iui --set services=60
@@ -31,7 +31,18 @@ cargo run --bin iui -- components
 cargo test --workspace
 ```
 
-`iui help` lists every command. The [core crate documentation](crates/core/src/lib.rs) shows how to embed the runtime.
+`iui help` lists every command. The [core crate documentation](crates/core/src/lib.rs) shows how to embed the runtime in Rust.
+
+For the web, you also need Node 22 or later:
+
+```text
+rustup target add wasm32-unknown-unknown
+npm ci --ignore-scripts
+npm run build
+npm start -w apps/example
+```
+
+Then open http://127.0.0.1:4173. The example is an ordinary app: it uses no AI, account or outside service. See the [TypeScript](packages/typescript/README.md) and [React](packages/react/README.md) packages to use them in your own.
 
 ## Contents
 
@@ -39,6 +50,10 @@ cargo test --workspace
 | --- | --- |
 | `crates/core` | Compiler, validated document, runtime, action broker and text fallback |
 | `crates/cli` | The `iui` command |
+| `crates/bridge` | JSON commands for other languages, built as WebAssembly |
+| `packages/typescript` | SDK for browsers and Node |
+| `packages/react` | Renderer with a GoreeCloud UI theme |
+| `apps/example` | Independent host app, also used for browser tests |
 | `specification` | [Protocol](specification/protocol-0.1.md), [language](specification/language-0.1.md) and JSON Schema |
 | `conformance` | Shared fixtures any implementation can test against |
 
@@ -51,4 +66,4 @@ cargo test --workspace
 
 No AI provider, hosted service or GoreeCloud account is required. GoreeCloud AI is the first planned consumer.
 
-Apache-2.0. See [LICENSE](LICENSE). The code is original and uses no third-party crates.
+Apache-2.0. See [LICENSE](LICENSE). The code is original. The runtime has no third-party dependencies; [integrations](docs/INTEGRATIONS.md) lists what the web packages and tests use.

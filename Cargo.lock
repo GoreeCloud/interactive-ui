@@ -3,6 +3,13 @@
 version = 4
 
 [[package]]
+name = "interactive-ui-bridge"
+version = "0.1.0-alpha.1"
+dependencies = [
+ "interactive-ui-core",
+]
+
+[[package]]
 name = "interactive-ui-cli"
 version = "0.1.0-alpha.1"
 dependencies = [

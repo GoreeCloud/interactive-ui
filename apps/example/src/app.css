@@ -1,0 +1,50 @@
+/* The example's own page. Interfaces are styled by the renderer and GC UI. */
+body {
+  background: var(--gc-surface);
+}
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gc-space-6);
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding: var(--gc-space-6) var(--gc-space-4) var(--gc-space-16);
+}
+.app h1 {
+  margin: 0;
+  font-size: var(--gc-type-title);
+  line-height: 1.2;
+}
+.app header p {
+  margin: var(--gc-space-2) 0 0;
+  max-inline-size: 60ch;
+  color: var(--gc-text-soft);
+}
+.app-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--gc-space-4);
+  padding-block-end: var(--gc-space-6);
+  border-block-end: 1px solid var(--gc-outline-soft);
+}
+.app-controls > .gc-field {
+  flex: 1 1 12rem;
+}
+.app-log {
+  padding: var(--gc-space-4) 0 0;
+  border-block-start: 1px solid var(--gc-outline-soft);
+}
+.app-log ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-source pre {
+  overflow-x: auto;
+  font: var(--gc-type-support) / 1.6 var(--gc-font-mono);
+}
+.app-source summary {
+  padding-block: var(--gc-space-3);
+  cursor: pointer;
+}

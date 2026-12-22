@@ -1,0 +1,45 @@
+// The WebAssembly build must reproduce the shared fixtures exactly.
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { load } from "../dist/index.js";
+
+const root = new URL("../../../conformance/", import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), "utf8");
+const list = (kind) =>
+  readdirSync(new URL(kind, root))
+    .filter((f) => f.endsWith(".iui"))
+    .map((f) => f.slice(0, -4));
+const iui = await load(readFileSync(new URL("../dist/interactive-ui.wasm", import.meta.url)));
+
+for (const name of list("valid/")) {
+  test(`valid/${name}`, () => {
+    const source = read(`valid/${name}.iui`);
+    const whole = iui.open({ strict: true });
+    whole.push(source);
+    assert.equal(whole.end(), "ready");
+    assert.equal(whole.document(), read(`valid/${name}.json`));
+    assert.equal(whole.text(), read(`valid/${name}.txt`));
+
+    const streamed = iui.open({ strict: true });
+    for (const character of source) {
+      streamed.push(character);
+    }
+    streamed.end();
+    assert.deepEqual(streamed.snapshot(), whole.snapshot());
+
+    const restored = iui.restore(whole.document());
+    assert.deepEqual(restored.snapshot().view, whole.snapshot().view);
+  });
+}
+
+for (const name of list("invalid/")) {
+  test(`invalid/${name}`, () => {
+    const source = read(`invalid/${name}.iui`);
+    const ui = iui.open({ strict: true });
+    ui.push(source);
+    assert.equal(ui.end(), "failed");
+    const { code, line, column } = ui.snapshot().error;
+    assert.equal(`// expect: ${code} ${line}:${column}`, source.split("\n")[0]);
+  });
+}

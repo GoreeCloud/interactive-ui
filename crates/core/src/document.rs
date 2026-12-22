@@ -232,6 +232,13 @@ pub(crate) struct Draft {
     pub action: Option<String>,
 }
 
+#[derive(Debug)]
+struct WantedAction {
+    action: String,
+    node: String,
+    at: crate::diagnostic::Position,
+}
+
 /// Assembles a document, checking each piece as it arrives.
 #[derive(Debug)]
 pub(crate) struct Builder {
@@ -244,7 +251,7 @@ pub(crate) struct Builder {
     ids: BTreeSet<String>,
     nodes: usize,
     /// Action references waiting for their declaration.
-    wanted_actions: Vec<(String, crate::diagnostic::Position)>,
+    wanted_actions: Vec<WantedAction>,
 }
 
 fn structure(message: impl AsRef<str>) -> Diagnostic {
@@ -519,7 +526,11 @@ impl Builder {
         self.ids.insert(id.clone());
         self.nodes += 1;
         if let Some(action) = &draft.action {
-            self.wanted_actions.push((action.clone(), at));
+            self.wanted_actions.push(WantedAction {
+                action: action.clone(),
+                node: id.clone(),
+                at,
+            });
         }
         self.siblings().push(Node {
             id: id.clone(),
@@ -625,18 +636,54 @@ impl Builder {
         }
     }
 
-    pub(crate) fn finish(&mut self) -> Result<(), Diagnostic> {
-        for (name, at) in &self.wanted_actions {
-            if !self.document.actions.iter().any(|a| a.name == *name) {
-                return Err(Diagnostic::new(
+    /// Components whose action was never declared, with the reason for each.
+    pub(crate) fn missing_actions(&self) -> Vec<(String, Diagnostic)> {
+        self.wanted_actions
+            .iter()
+            .filter(|w| !self.document.actions.iter().any(|a| a.name == w.action))
+            .map(|w| {
+                let problem = Diagnostic::new(
                     Code::UnknownAction,
-                    format!("the action `{name}` is not declared"),
-                )
-                .at(*at));
+                    format!("the action `{}` is not declared", w.action),
+                );
+                (w.node.clone(), problem.at(w.at))
+            })
+            .collect()
+    }
+
+    /// Replace a component that needs an action by its readable stand-in. Its
+    /// id and position stay the same, so the rest of the view is unaffected.
+    pub(crate) fn withdraw(&mut self, id: &str) {
+        fn find<'a>(nodes: &'a mut [Node], id: &str) -> Option<&'a mut Node> {
+            nodes.iter_mut().find_map(|n| {
+                if n.id == id {
+                    Some(n)
+                } else {
+                    find(&mut n.children, id)
+                }
+            })
+        }
+        if let Some(node) = find(&mut self.document.view, id) {
+            let label = node.props.remove("label");
+            let text = |s: &str| Expr::Literal(Value::Str(s.into()));
+            node.props = BTreeMap::from([
+                ("component".into(), text(&node.component)),
+                ("text".into(), label.unwrap_or_else(|| text(""))),
+            ]);
+            node.component = UNSUPPORTED.into();
+            node.action = None;
+        }
+        self.wanted_actions.retain(|w| w.node != id);
+    }
+
+    pub(crate) fn finish(&mut self) -> Result<(), Diagnostic> {
+        match self.missing_actions().into_iter().next() {
+            Some((_, problem)) => Err(problem),
+            None => {
+                self.document.complete = true;
+                Ok(())
             }
         }
-        self.document.complete = true;
-        Ok(())
     }
 }
 

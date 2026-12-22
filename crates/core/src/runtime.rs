@@ -35,6 +35,20 @@ pub enum EventError {
     Failed(EvalError),
 }
 
+impl EventError {
+    /// Stable, machine-readable reason.
+    pub fn code(&self) -> &'static str {
+        match self {
+            EventError::Incomplete => "incomplete",
+            EventError::UnknownNode => "unknown-node",
+            EventError::Disabled => "disabled",
+            EventError::NotSupported => "not-supported",
+            EventError::InvalidValue(_) => "invalid-value",
+            EventError::Failed(_) => "failed",
+        }
+    }
+}
+
 impl fmt::Display for EventError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -85,6 +99,9 @@ pub struct RenderNode {
     pub unavailable: BTreeMap<String, EvalError>,
     /// Current value of the bound state variable.
     pub value: Option<Value>,
+    /// Type of the bound state variable, so that a host can offer only whole
+    /// numbers for an integer.
+    pub value_type: Option<Type>,
     /// Whether the host may let the user operate this component.
     pub enabled: bool,
     pub children: Vec<RenderNode>,
@@ -115,6 +132,9 @@ impl RenderNode {
         }
         if let Some(value) = &self.value {
             members.push(("value".into(), value.to_json()));
+        }
+        if let Some(ty) = self.value_type {
+            members.push(("valueType".into(), Json::Str(ty.name().into())));
         }
         members.push(("enabled".into(), Json::Bool(self.enabled)));
         if !self.children.is_empty() {
@@ -475,6 +495,7 @@ impl Instance {
                     props,
                     unavailable,
                     value: node.bind.as_ref().and_then(|b| self.state.get(b)).cloned(),
+                    value_type: node.bind.as_ref().and_then(|b| self.type_of(b)),
                     enabled: def.is_some_and(|d| self.is_enabled(node, d, budget)),
                     children: self.render_nodes(&node.children, budget),
                 }
@@ -491,7 +512,8 @@ fn evaluate(
 ) -> Result<Value, EvalError> {
     let lookup = |name: &str| match (state.get(name), derived.get(name)) {
         (Some(value), _) => Ok(value.clone()),
-        (None, Some(Ok(value))) => Ok(value.clone()),
+        // A value that depends on a missing one reports the original reason.
+        (None, Some(derived)) => derived.clone(),
         _ => Err(EvalError::Unavailable),
     };
     expr.eval(&lookup, budget)

@@ -1,0 +1,182 @@
+//! The command interface shared by every language binding.
+
+#![allow(clippy::unwrap_used, clippy::panic)]
+
+use interactive_ui_bridge::Bridge;
+use interactive_ui_core::json::Json;
+
+fn call(bridge: &mut Bridge, command: &str) -> Json {
+    Json::parse(&bridge.call(command.as_bytes()), 64).unwrap()
+}
+
+fn ok(bridge: &mut Bridge, command: &str) -> Json {
+    let reply = call(bridge, command);
+    reply
+        .get("ok")
+        .unwrap_or_else(|| panic!("{command}: {}", reply.to_compact()))
+        .clone()
+}
+
+fn code(bridge: &mut Bridge, command: &str) -> String {
+    let reply = call(bridge, command);
+    let error = reply
+        .get("error")
+        .unwrap_or_else(|| panic!("{command}: {}", reply.to_compact()));
+    error.get("code").unwrap().as_str().unwrap().to_owned()
+}
+
+fn quote(text: &str) -> String {
+    Json::Str(text.into()).to_compact()
+}
+
+const SOURCE: &str = r#"interface A version "1" {
+  state { n: integer = 1 }
+  view { Slider("N", id: "n", bind: n, min: 0, max: 9) Button("Go", id: "go", action: go) }
+  action go { request("svc.run", count: n) }
+}"#;
+
+fn ready(bridge: &mut Bridge) {
+    ok(bridge, r#"{"op":"open","id":"i","revision":1}"#);
+    let push = format!(r#"{{"op":"push","handle":1,"text":{}}}"#, quote(SOURCE));
+    let state = ok(bridge, &push);
+    assert_eq!(state.get("status").unwrap().as_str(), Some("loading"));
+    let state = ok(bridge, r#"{"op":"end","handle":1}"#);
+    assert_eq!(state.get("status").unwrap().as_str(), Some("ready"));
+}
+
+#[test]
+fn an_interface_runs_from_stream_to_event() {
+    let bridge = &mut Bridge::default();
+    ready(bridge);
+    let changed = ok(bridge, r#"{"op":"input","handle":1,"node":"n","value":5}"#);
+    assert_eq!(changed.to_compact(), r#"{"changed":["n"],"requests":[]}"#);
+    assert_eq!(
+        code(bridge, r#"{"op":"input","handle":1,"node":"n","value":50}"#),
+        "invalid-value"
+    );
+    assert_eq!(
+        code(bridge, r#"{"op":"press","handle":1,"node":"x"}"#),
+        "unknown-node"
+    );
+    let outcome = ok(bridge, r#"{"op":"press","handle":1,"node":"go"}"#);
+    assert_eq!(
+        outcome.to_compact(),
+        r#"{"changed":[],"requests":[{"action":"svc.run","params":{"count":5},"instance":"i","revision":1,"node":"go","sequence":1}]}"#
+    );
+}
+
+#[test]
+fn a_stored_document_opens_ready_and_accepts_no_more_input() {
+    let bridge = &mut Bridge::default();
+    ready(bridge);
+    let document = ok(bridge, r#"{"op":"document","handle":1}"#);
+    let open = format!(
+        r#"{{"op":"open","id":"j","revision":1,"document":{}}}"#,
+        document.to_compact()
+    );
+    let opened = ok(bridge, &open);
+    let status = opened.get("state").unwrap().get("status").unwrap();
+    assert_eq!(status.as_str(), Some("ready"));
+    let first = ok(bridge, r#"{"op":"view","handle":1}"#);
+    ok(bridge, r#"{"op":"push","handle":2,"text":"view { }"}"#);
+    assert_eq!(ok(bridge, r#"{"op":"view","handle":2}"#), first);
+}
+
+#[test]
+fn a_failed_stream_keeps_its_last_valid_view() {
+    let bridge = &mut Bridge::default();
+    ok(
+        bridge,
+        r#"{"op":"open","id":"i","revision":1,"strict":true}"#,
+    );
+    let source = quote(r#"interface A version "1" { view { Text("Kept") Nope("x") } }"#);
+    let state = ok(
+        bridge,
+        &format!(r#"{{"op":"push","handle":1,"text":{source}}}"#),
+    );
+    assert_eq!(state.get("status").unwrap().as_str(), Some("failed"));
+    assert_eq!(
+        ok(bridge, r#"{"op":"text","handle":1}"#),
+        Json::Str("Kept\n".into())
+    );
+    assert_eq!(
+        code(bridge, r#"{"op":"press","handle":1,"node":"$0"}"#),
+        "incomplete"
+    );
+}
+
+#[test]
+fn hosts_can_limit_the_components() {
+    let bridge = &mut Bridge::default();
+    ok(
+        bridge,
+        r#"{"op":"open","id":"i","revision":1,"components":["Text"]}"#,
+    );
+    let source = quote(r#"interface A version "1" { view { Text("a") Heading("b") } }"#);
+    ok(
+        bridge,
+        &format!(r#"{{"op":"push","handle":1,"text":{source}}}"#),
+    );
+    assert_eq!(
+        ok(bridge, r#"{"op":"text","handle":1}"#),
+        Json::Str("a\n[Heading is not available here] b\n".into())
+    );
+    assert_eq!(
+        code(
+            bridge,
+            r#"{"op":"open","id":"i","revision":1,"components":["Txet"]}"#
+        ),
+        "invalid-command"
+    );
+}
+
+#[test]
+fn a_result_is_recorded_only_for_a_permitted_request() {
+    let bridge = &mut Bridge::default();
+    ok(bridge, r#"{"op":"broker.open"}"#);
+    ok(
+        bridge,
+        r#"{"op":"broker.register","handle":1,"name":"svc.run","description":"Run it","effect":"write","params":[{"name":"count","type":"integer"}]}"#,
+    );
+    let submit = r#"{"op":"broker.submit","handle":1,"revision":1,"now":5,"request":{"action":"svc.run","params":{"count":5},"instance":"i","revision":1,"node":"go","sequence":1}}"#;
+    assert_eq!(code(bridge, submit), "not-granted");
+    ok(
+        bridge,
+        r#"{"op":"broker.grant","handle":1,"instance":"i","action":"svc.run","expiresAt":100}"#,
+    );
+    let preview = ok(bridge, submit);
+    assert_eq!(preview.get("decision").unwrap().as_str(), Some("confirm"));
+    assert_eq!(preview.get("description").unwrap().as_str(), Some("Run it"));
+
+    let complete = r#"{"op":"broker.complete","handle":1,"instance":"i","sequence":1,"now":7,"result":"succeeded","value":true}"#;
+    assert_eq!(code(bridge, complete), "unknown-request");
+    let confirm =
+        r#"{"op":"broker.confirm","handle":1,"instance":"i","sequence":1,"revision":1,"now":6}"#;
+    let permit = ok(bridge, confirm);
+    assert_eq!(permit.get("idempotencyKey").unwrap().as_str(), Some("i:1"));
+    assert_eq!(code(bridge, confirm), "already-handled");
+    ok(bridge, complete);
+    assert_eq!(code(bridge, complete), "unknown-request");
+    let again = ok(bridge, submit);
+    assert_eq!(again.get("decision").unwrap().as_str(), Some("finished"));
+}
+
+#[test]
+fn malformed_commands_are_refused() {
+    let bridge = &mut Bridge::default();
+    for command in [
+        "",
+        "[]",
+        "{}",
+        r#"{"op":1}"#,
+        r#"{"op":"nope"}"#,
+        r#"{"op":"view","handle":1}"#,
+        r#"{"op":"view","handle":-1}"#,
+        r#"{"op":"open"}"#,
+        r#"{"op":"open","id":"","revision":1}"#,
+        r#"{"op":"broker.submit","handle":9}"#,
+    ] {
+        assert_eq!(code(bridge, command), "invalid-command", "{command}");
+    }
+    assert!(bridge.call(b"\xff").contains("invalid-command"));
+}

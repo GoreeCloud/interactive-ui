@@ -1,0 +1,31 @@
+{
+  "name": "@goreecloud/interactive-ui-react",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "Draw InteractiveUI interfaces with React",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GoreeCloud/interactive-ui.git",
+    "directory": "packages/react"
+  },
+  "type": "module",
+  "sideEffects": ["*.css"],
+  "files": ["dist", "src/styles.css"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./styles.css": "./src/styles.css"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": { "@goreecloud/interactive-ui": "0.1.0-alpha.1" },
+  "peerDependencies": { "react": ">=19", "react-dom": ">=19" },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
