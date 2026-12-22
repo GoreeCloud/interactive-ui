@@ -1,6 +1,6 @@
 # Security
 
-Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T12:27:32+00:00.
+Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-22T18:45:38+00:00.
 
 ## Report a problem
 
@@ -23,7 +23,8 @@ An interface document is untrusted, including when a trusted model wrote it, bec
 | Exhausting memory or time | Limits on every input and a budget for every evaluation | `extreme_nesting_*`, `evaluation_work_is_bounded` |
 | Acting on half-received input | Incomplete interfaces refuse all events | `partial_interfaces_render_but_refuse_events` |
 | Script injection in a web page | React draws every value as text; the example runs under a policy without inline script or style | `hostile text stays text`, any policy violation fails the browser tests |
-| An interface imitating the confirmation | The React dialog is host-owned, modal and outside the interface; Cancel has the focus | `an action runs only after confirming in the app's own dialog` |
+| Code or network use in the Android library | It asks for no permission; links are never opened; text is never treated as markup | CI refuses any permission in the example app |
+| An interface imitating the confirmation | The React and Android dialogs are host-owned, modal and outside the interface; Cancel has the focus | `an action runs only after confirming in the app's own dialog`, `anActionRunsOnlyAfterConfirming` |
 | Disguised text | Control and directional override characters refused in documents and input | `hidden-direction`, `control-character` fixtures |
 
 ## What the host must do
@@ -37,4 +38,4 @@ An interface document is untrusted, including when a trusted model wrote it, bec
 
 ## Not yet covered
 
-Independent security review, coverage-guided fuzzing, drawing very large interfaces in a browser, and signed releases. These are required before a Candidate.
+Independent security review, coverage-guided fuzzing, drawing very large interfaces, and signed releases. These are required before a Candidate.

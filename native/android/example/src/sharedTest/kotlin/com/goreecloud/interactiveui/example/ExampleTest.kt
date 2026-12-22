@@ -3,6 +3,8 @@ package com.goreecloud.interactiveui.example
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
@@ -52,6 +54,15 @@ class ExampleTest {
             .performSemanticsAction(SemanticsActions.SetProgress) { it(position) }
     }
 
+    /** Scrolls the table sideways and then the page, as a person would. */
+    private fun cell(text: String) {
+        val cell = compose.onNodeWithText(text).performScrollTo()
+        val page = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
+        val below = cell.fetchSemanticsNode().positionInRoot.y - page.fetchSemanticsNode().size.height / 2
+        page.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, below) }
+        cell.assertIsDisplayed()
+    }
+
     private fun appears(text: String) {
         compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
@@ -99,7 +110,7 @@ class ExampleTest {
         show("what-if")
         compose.onAllNodesWithText("Paid in").assertCountEquals(0)
         button("Show details").performScrollTo().performClick()
-        compose.onNodeWithText("Paid in").performScrollTo().assertIsDisplayed()
+        cell("Paid in")
         compose.onNodeWithText("5,400").assertExists()
     }
 
@@ -110,14 +121,14 @@ class ExampleTest {
         slide("Days", 1f)
         compose.onNodeWithText("Average per day").assertTextContains("1,240")
         button("Show data").performScrollTo().performClick()
-        compose.onNodeWithText("60.5").performScrollTo().assertIsDisplayed()
+        cell("60.5")
     }
 
     @Test
     fun everyTableColumnCanBeReached() {
         show("trend")
-        compose.onNodeWithText("Reference").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Amount").performScrollTo().assertIsDisplayed()
+        cell("Reference")
+        cell("Amount")
         compose.onNodeWithText("Salary correction").assertExists()
     }
 
