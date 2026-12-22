@@ -225,7 +225,7 @@ private fun InterfaceScope.Progress(node: ViewNode) {
         }
         if (usable) {
             LinearProgressIndicator(
-                progress = { (value!! / max!!).coerceIn(0.0, 1.0).toFloat() },
+                progress = { (value / max).coerceIn(0.0, 1.0).toFloat() },
                 modifier = Modifier.fillMaxWidth().semantics { stateDescription = amount },
             )
         }

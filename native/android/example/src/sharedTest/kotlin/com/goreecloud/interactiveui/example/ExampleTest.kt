@@ -16,7 +16,8 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -113,6 +114,22 @@ class ExampleTest {
     }
 
     @Test
+    fun everyTableColumnCanBeReached() {
+        show("trend")
+        compose.onNodeWithText("Reference").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Amount").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Salary correction").assertExists()
+    }
+
+    @Test
+    fun aChoiceIsMadeFromAList() {
+        show("trend")
+        compose.onNodeWithText("Currency").performScrollTo().performClick()
+        compose.onNodeWithText("USD").performClick()
+        compose.onNodeWithText("Currency").assertTextContains("USD")
+    }
+
+    @Test
     fun anActionRunsOnlyAfterConfirming() {
         show("external-action")
         button("Restart").performScrollTo().assertIsNotEnabled()
@@ -152,7 +169,10 @@ class ExampleTest {
         show("memory-calculator")
         compose.mainClock.autoAdvance = false
         button("Stream it").performClick()
-        compose.mainClock.advanceTimeBy(1_100)
+        while (compose.onAllNodesWithContentDescription("Services").fetchSemanticsNodes().isEmpty()) {
+            check(compose.mainClock.currentTime < 20_000) { "The slider never arrived" }
+            compose.mainClock.advanceTimeByFrame()
+        }
         compose.onNodeWithContentDescription("Services").assertIsNotEnabled()
         compose.mainClock.autoAdvance = true
         compose.mainClock.advanceTimeBy(5_000)

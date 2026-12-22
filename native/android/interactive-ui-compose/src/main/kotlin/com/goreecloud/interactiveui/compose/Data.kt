@@ -1,6 +1,7 @@
 package com.goreecloud.interactiveui.compose
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -26,13 +27,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,6 +47,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.goreecloud.interactiveui.ViewNode
 import kotlin.math.abs
@@ -88,17 +94,19 @@ private fun InterfaceScope.DataTable(columns: List<Any?>, rows: List<List<Any?>>
     val width = max(columns.size, rows.maxOfOrNull { it.size } ?: 0)
     if (width == 0) return
     val shape = MaterialTheme.shapes.medium
+    val scroll = rememberScrollState()
     Paged(rows.size) { shown ->
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+                .shadeHiddenSides(scroll, MaterialTheme.colorScheme.onSurface),
         ) {
             Grid(
                 width,
                 Modifier
-                    .horizontalScroll(rememberScrollState())
+                    .horizontalScroll(scroll)
                     .semantics { collectionInfo = CollectionInfo(shown + 1, width) },
             ) {
                 for (column in 0 until width) {
@@ -108,6 +116,28 @@ private fun InterfaceScope.DataTable(columns: List<Any?>, rows: List<List<Any?>>
                     for (column in 0 until width) Cell(rows[row].getOrNull(column), row + 1, column)
                 }
             }
+        }
+    }
+}
+
+/** Shows that a table continues, which a cut between two columns would hide. */
+@Composable
+private fun Modifier.shadeHiddenSides(scroll: ScrollState, color: Color): Modifier {
+    val leftToRight = LocalLayoutDirection.current == LayoutDirection.Ltr
+    return drawWithContent {
+        drawContent()
+        val width = 24.dp.toPx()
+        val shade = color.copy(alpha = 0.24f)
+        if (if (leftToRight) scroll.canScrollBackward else scroll.canScrollForward) {
+            drawRect(Brush.horizontalGradient(listOf(shade, Color.Transparent), 0f, width), size = Size(width, size.height))
+        }
+        if (if (leftToRight) scroll.canScrollForward else scroll.canScrollBackward) {
+            val start = size.width - width
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Transparent, shade), start, size.width),
+                Offset(start, 0f),
+                Size(width, size.height),
+            )
         }
     }
 }

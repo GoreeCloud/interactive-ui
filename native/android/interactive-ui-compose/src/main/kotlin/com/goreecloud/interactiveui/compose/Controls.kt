@@ -154,6 +154,8 @@ internal fun snap(position: Double, min: Double, max: Double, step: Double?): Do
     return if (tidy > max) (tidy - step).coerceAtLeast(min) else tidy.coerceAtLeast(min)
 }
 
+// The newer Slider keeps its own position. Here the core decides the value.
+@Suppress("DEPRECATION")
 @Composable
 internal fun InterfaceScope.SliderInput(node: ViewNode) {
     var error by remember { mutableStateOf<String?>(null) }
@@ -174,7 +176,7 @@ internal fun InterfaceScope.SliderInput(node: ViewNode) {
         }
         if (usable) {
             Slider(
-                value = value.toFloat().coerceIn(min!!.toFloat(), max!!.toFloat()),
+                value = value.toFloat().coerceIn(min.toFloat(), max.toFloat()),
                 onValueChange = { position ->
                     val next = snap(position.toDouble(), min, max, step)
                     if (next != value) error = input(node, if (whole) next.roundToLong() else next)
