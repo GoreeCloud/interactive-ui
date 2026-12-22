@@ -25,7 +25,10 @@ providers.environmentVariable("GC_UI_SOURCE").orNull?.let { path ->
         workingDir = File(path)
         commandLine(listOf("git") + arguments)
     }.standardOutput.asText.get().trim()
-    check(git("rev-parse", "HEAD") == expected && git("status", "--porcelain").isEmpty()) {
+    // Building leaves output there, which is fine. New or changed source is not.
+    val output = Regex("""\?\? "?(.*/)?(\.gradle|\.kotlin|build)/"?""")
+    val changes = git("status", "--porcelain").lines().filter { it.isNotEmpty() && !it.matches(output) }
+    check(git("rev-parse", "HEAD") == expected && changes.isEmpty()) {
         "GC_UI_SOURCE must be an unchanged checkout of GoreeCloud/gc-ui at $expected"
     }
     include(":example")
