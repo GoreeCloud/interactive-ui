@@ -21,13 +21,27 @@ mkdir -p "$ANDROID_AVD_HOME"
 (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
 echo no | "$tools/avdmanager" create avd --name test --package "$image" --device pixel_7 --force > /dev/null
 
-"$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
+# Leave memory for the build tool that installs and watches the tests.
+"$ANDROID_HOME/emulator/emulator" -avd test -memory 3072 -cores 2 -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
 emulator=$!
-trap '"$adb" emu kill > /dev/null 2>&1 || kill "$emulator" 2> /dev/null || true' EXIT
+finish() {
+  local status=$?
+  if ((status)); then
+    # Tell a failed test from an emulator that stopped.
+    kill -0 "$emulator" 2> /dev/null && echo "The emulator is still running." || echo "The emulator has stopped."
+    "$adb" devices || true
+    free -m
+    sudo dmesg | grep -iE "out of memory|killed process|segfault|traps:" | tail -10 || true
+    tail -60 "$RUNNER_TEMP/emulator.log"
+  fi >&2
+  "$adb" emu kill > /dev/null 2>&1 || kill "$emulator" 2> /dev/null || true
+  exit "$status"
+}
+trap finish EXIT
 
 for _ in $(seq 180); do
-  kill -0 "$emulator" 2> /dev/null || { tail -50 "$RUNNER_TEMP/emulator.log" >&2; exit 1; }
+  kill -0 "$emulator" 2> /dev/null || exit 1
   [[ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" == 1 ]] && break
   sleep 2
 done
