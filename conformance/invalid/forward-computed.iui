@@ -1,0 +1,2 @@
+// expect: unknown-reference 2:38
+interface A version "1" { computed { b = c c = 1 } }

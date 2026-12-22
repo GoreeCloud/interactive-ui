@@ -1,0 +1,2 @@
+// expect: invalid-structure 2:46
+interface A version "1" { action go        { request("../../etc") } }

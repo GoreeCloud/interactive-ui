@@ -1,0 +1,2 @@
+// expect: unsafe-text 2:39
+interface A version "1" { view { Text("safe\u{202E}evil") } }

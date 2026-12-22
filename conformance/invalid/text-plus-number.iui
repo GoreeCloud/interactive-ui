@@ -1,0 +1,2 @@
+// expect: type-mismatch 2:34
+interface A version "1" { view { Text("a" + 1) } }

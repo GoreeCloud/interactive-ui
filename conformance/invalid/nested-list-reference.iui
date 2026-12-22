@@ -1,0 +1,3 @@
+// expect: type-mismatch 3:18
+interface A version "1" { state { row: list = [1] }
+  view { Row { } Table("T", columns: ["A"], rows: [row]) } }

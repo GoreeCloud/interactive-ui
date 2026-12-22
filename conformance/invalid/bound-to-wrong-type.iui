@@ -1,0 +1,2 @@
+// expect: type-mismatch 2:67
+interface A version "1" { state { a: string = "x" } view        { Switch("S", bind: a) } }

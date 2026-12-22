@@ -1,0 +1,35 @@
+// Exercises every operator, function and literal form.
+interface Language version "0.1-test+1" {
+  state {
+    n: integer = -7
+    x: number = 2.5
+    whole: number = 3
+    yes: boolean = true
+    text: string = "Quote \" slash \\ tab \t \u{1F600} مرحبا"
+    items: list = [1, 2.5, -3,]
+    rows: list = [["a", 1], ["b", 2]]
+  }
+  computed {
+    precedence = 1 + 2 * 3 - 4 / 2 % 3
+    grouped = (1 + 2) * 3
+    left = 10 - 4 - 3
+    logic = yes && !(n > 0) || x <= 2.5 && n != 0
+    same = text == "x" || x >= 3 || n < x
+    choice = n < 0 ? "negative" : n == 0 ? "zero" : "positive"
+    mixed = yes ? n : x
+    remainder = n % 4
+    functions = [
+      abs(n), avg(items), ceil(x), clamp(n, 0, 10), count(items), floor(x),
+      length(text), max(n, x, 1), min(n, x), pow(2, -2), round(x), round(3.14159, 2),
+      sqrt(16), sum(items), -n, --n
+    ]
+    joined = concat(n, " ", x, " ", yes, " ", format(1.005, 1), " ", format(-0.001, 2))
+  }
+  view {
+    Text(joined)
+    Text(choice);
+    Chart("Functions", kind: "line", labels: functions, values: functions)
+    Table("Rows", columns: ["Name", "Value"], rows: rows)
+    Column { Row { } Text(precedence) }
+  }
+}

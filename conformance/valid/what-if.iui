@@ -1,0 +1,35 @@
+// Scenario modelling with calculated chart and table data.
+interface SavingsPlan version "1.2.0" {
+  state {
+    monthly: number = 150
+    rate: number = 4.5
+    detailed: boolean = false
+  }
+  computed {
+    growth = 1 + rate / 100
+    paid = [monthly * 12, monthly * 24, monthly * 36]
+    year1 = monthly * 12 * growth
+    year2 = (year1 + monthly * 12) * growth
+    year3 = (year2 + monthly * 12) * growth
+    gain = year3 - monthly * 36
+  }
+  view {
+    Heading("Three-year savings", level: 2)
+    Row {
+      NumberInput("Monthly amount", bind: monthly, min: 0, max: 100000)
+      Slider("Yearly return", bind: rate, min: 0, max: 15, step: 0.5, unit: "%")
+      Switch("Show details", bind: detailed)
+    }
+    Metric("Balance", format(year3, 2), tone: "info")
+    Chart("Balance by year", kind: "bar", labels: ["Year 1", "Year 2", "Year 3"],
+          values: [round(year1, 2), round(year2, 2), round(year3, 2)])
+    When(detailed) {
+      Table("Details", columns: ["Year", "Paid in", "Balance"], rows: [
+        [1, monthly * 12, format(year1, 2)],
+        [2, monthly * 24, format(year2, 2)],
+        [3, monthly * 36, format(year3, 2)],
+      ])
+      Text(concat("Average paid in per year: ", format(avg(paid), 2)))
+    }
+  }
+}

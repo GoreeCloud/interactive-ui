@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  # Current toolchain; keep `rust-version` in Cargo.toml as the oldest one.
+  RUST_CURRENT: 1.99.1
+  RUST_OLDEST: 1.85.0
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_CURRENT" --profile minimal --component clippy,rustfmt
+      - run: cargo "+$RUST_CURRENT" fmt --all --check
+      - run: cargo "+$RUST_CURRENT" clippy --workspace --all-targets --locked -- -D warnings
+      - run: cargo "+$RUST_CURRENT" doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: -D warnings
+      - name: No third-party crates
+        run: |
+          if grep -n '^source = ' Cargo.lock; then
+            echo "::error::A dependency was added. Review it and update docs/INTEGRATIONS.md and this check."
+            exit 1
+          fi
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_CURRENT" --profile minimal
+      - run: cargo "+$RUST_CURRENT" test --workspace --locked
+
+  oldest-rust:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_OLDEST" --profile minimal
+      - run: cargo "+$RUST_OLDEST" test --workspace --locked
+
+  webassembly:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_CURRENT" --profile minimal --target wasm32-unknown-unknown
+      - run: cargo "+$RUST_CURRENT" build -p interactive-ui-core --release --locked --target wasm32-unknown-unknown
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install "$RUST_CURRENT" --profile minimal
+      - run: cargo "+$RUST_CURRENT" test -p interactive-ui-core --release --locked --test robustness
+        env:
+          IUI_FUZZ_CASES: 500000
+
+  schema:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-jsonschema
+      - run: python3 scripts/check-schema.py
+
+  # One stable name for branch protection to require.
+  ci:
+    if: always()
+    needs: [lint, test, oldest-rust, webassembly, fuzz, schema]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULTS" = "success success success success success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}

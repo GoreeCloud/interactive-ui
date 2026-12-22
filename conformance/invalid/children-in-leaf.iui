@@ -1,0 +1,2 @@
+// expect: syntax 2:44
+interface A version "1" { view { Text("a") { } } }

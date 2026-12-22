@@ -1,13 +1,15 @@
 # Roadmap
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-20T01:43:24+00:00.
+Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-22T11:51:31+00:00.
 
-1. Pre-alpha: specification, provenance, threat model and fixtures.
-2. Alpha: parser, typed IR, bounded runtime, React renderer and local interactive tools.
-3. Alpha: flagship GoreeCloud AI integration, incremental streaming and authorized actions.
-4. Beta: Studio, CLI, SDKs, native renderers, independent host adoption and interoperability profiles.
-5. Beta: persistent interfaces, live data, consented sync and recovery.
-6. Candidate: security, fuzzing, performance, accessibility, compatibility and signed artifact qualification.
-7. Stable: evidence-backed release and maintenance.
+| Stage | Scope | Status |
+| --- | --- | --- |
+| Pre-alpha | Specification, provenance, threat model and fixtures | Drafted and implemented; the format is not frozen |
+| Alpha 1 | Parser, typed document, bounded runtime and action boundary | Implemented in source with tests; not released |
+| Alpha 2 | WebAssembly, TypeScript SDK, React renderer and local interactive tools | Next |
+| Alpha 3 | GoreeCloud AI integration, incremental streaming and authorized actions | Planned |
+| Beta | Studio, SDKs, native renderers, independent adoption, saved interfaces, live data, synchronization and interoperability | Planned |
+| Candidate | Independent security review, fuzzing, performance, accessibility, compatibility and signed artifacts | Planned |
+| Stable | Evidence-backed release and maintenance | Planned |
 
-Milestones are planned, not delivery promises. Each stage requires exact-revision verification.
+Stages describe order, not dates. Each needs evidence from the exact revision. One complete web slice comes before more platforms.

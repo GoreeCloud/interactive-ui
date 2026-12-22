@@ -1,0 +1,487 @@
+{
+  "interactiveui": "0.1",
+  "name": "SavingsPlan",
+  "version": "1.2.0",
+  "state": [
+    {
+      "name": "monthly",
+      "type": "number",
+      "initial": 150.0
+    },
+    {
+      "name": "rate",
+      "type": "number",
+      "initial": 4.5
+    },
+    {
+      "name": "detailed",
+      "type": "boolean",
+      "initial": false
+    }
+  ],
+  "computed": [
+    {
+      "name": "growth",
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "value": 1
+          },
+          {
+            "op": "div",
+            "args": [
+              {
+                "ref": "rate"
+              },
+              {
+                "value": 100
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "paid",
+      "expr": {
+        "list": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "monthly"
+              },
+              {
+                "value": 12
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "monthly"
+              },
+              {
+                "value": 24
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "monthly"
+              },
+              {
+                "value": 36
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "year1",
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "monthly"
+              },
+              {
+                "value": 12
+              }
+            ]
+          },
+          {
+            "ref": "growth"
+          }
+        ]
+      }
+    },
+    {
+      "name": "year2",
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "year1"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "ref": "monthly"
+                  },
+                  {
+                    "value": 12
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "growth"
+          }
+        ]
+      }
+    },
+    {
+      "name": "year3",
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "ref": "year2"
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "ref": "monthly"
+                  },
+                  {
+                    "value": 12
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "growth"
+          }
+        ]
+      }
+    },
+    {
+      "name": "gain",
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "ref": "year3"
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "ref": "monthly"
+              },
+              {
+                "value": 36
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "view": [
+    {
+      "id": "$0",
+      "component": "Heading",
+      "props": {
+        "level": {
+          "value": 2
+        },
+        "text": {
+          "value": "Three-year savings"
+        }
+      }
+    },
+    {
+      "id": "$1",
+      "component": "Row",
+      "props": {},
+      "children": [
+        {
+          "id": "$1.0",
+          "component": "NumberInput",
+          "props": {
+            "label": {
+              "value": "Monthly amount"
+            },
+            "max": {
+              "value": 100000
+            },
+            "min": {
+              "value": 0
+            }
+          },
+          "bind": "monthly"
+        },
+        {
+          "id": "$1.1",
+          "component": "Slider",
+          "props": {
+            "label": {
+              "value": "Yearly return"
+            },
+            "max": {
+              "value": 15
+            },
+            "min": {
+              "value": 0
+            },
+            "step": {
+              "value": 0.5
+            },
+            "unit": {
+              "value": "%"
+            }
+          },
+          "bind": "rate"
+        },
+        {
+          "id": "$1.2",
+          "component": "Switch",
+          "props": {
+            "label": {
+              "value": "Show details"
+            }
+          },
+          "bind": "detailed"
+        }
+      ]
+    },
+    {
+      "id": "$2",
+      "component": "Metric",
+      "props": {
+        "label": {
+          "value": "Balance"
+        },
+        "tone": {
+          "value": "info"
+        },
+        "value": {
+          "call": "format",
+          "args": [
+            {
+              "ref": "year3"
+            },
+            {
+              "value": 2
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "$3",
+      "component": "Chart",
+      "props": {
+        "kind": {
+          "value": "bar"
+        },
+        "label": {
+          "value": "Balance by year"
+        },
+        "labels": {
+          "value": [
+            "Year 1",
+            "Year 2",
+            "Year 3"
+          ]
+        },
+        "values": {
+          "list": [
+            {
+              "call": "round",
+              "args": [
+                {
+                  "ref": "year1"
+                },
+                {
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "call": "round",
+              "args": [
+                {
+                  "ref": "year2"
+                },
+                {
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "call": "round",
+              "args": [
+                {
+                  "ref": "year3"
+                },
+                {
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "$4",
+      "component": "When",
+      "props": {
+        "condition": {
+          "ref": "detailed"
+        }
+      },
+      "children": [
+        {
+          "id": "$4.0",
+          "component": "Table",
+          "props": {
+            "columns": {
+              "value": [
+                "Year",
+                "Paid in",
+                "Balance"
+              ]
+            },
+            "label": {
+              "value": "Details"
+            },
+            "rows": {
+              "list": [
+                {
+                  "list": [
+                    {
+                      "value": 1
+                    },
+                    {
+                      "op": "mul",
+                      "args": [
+                        {
+                          "ref": "monthly"
+                        },
+                        {
+                          "value": 12
+                        }
+                      ]
+                    },
+                    {
+                      "call": "format",
+                      "args": [
+                        {
+                          "ref": "year1"
+                        },
+                        {
+                          "value": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "list": [
+                    {
+                      "value": 2
+                    },
+                    {
+                      "op": "mul",
+                      "args": [
+                        {
+                          "ref": "monthly"
+                        },
+                        {
+                          "value": 24
+                        }
+                      ]
+                    },
+                    {
+                      "call": "format",
+                      "args": [
+                        {
+                          "ref": "year2"
+                        },
+                        {
+                          "value": 2
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "list": [
+                    {
+                      "value": 3
+                    },
+                    {
+                      "op": "mul",
+                      "args": [
+                        {
+                          "ref": "monthly"
+                        },
+                        {
+                          "value": 36
+                        }
+                      ]
+                    },
+                    {
+                      "call": "format",
+                      "args": [
+                        {
+                          "ref": "year3"
+                        },
+                        {
+                          "value": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "$4.1",
+          "component": "Text",
+          "props": {
+            "text": {
+              "call": "concat",
+              "args": [
+                {
+                  "value": "Average paid in per year: "
+                },
+                {
+                  "call": "format",
+                  "args": [
+                    {
+                      "call": "avg",
+                      "args": [
+                        {
+                          "ref": "paid"
+                        }
+                      ]
+                    },
+                    {
+                      "value": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "actions": []
+}

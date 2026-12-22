@@ -1,5 +1,37 @@
 # Security
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-20T01:43:24+00:00.
+Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-22T11:49:03+00:00.
 
-Treat generated UI documents as untrusted. Do not include secrets or exploit details in public issues. Report suspected vulnerabilities privately through GitHub's private vulnerability reporting if enabled; otherwise request a private reporting channel without disclosing sensitive details. No runtime or release currently exists. Planned controls include typed validation, resource bounds, host-owned authorization and scoped actions.
+## Report a problem
+
+Use GitHub's private vulnerability reporting if it is enabled for this repository. Otherwise ask for a private channel in an issue, without details. Do not put secrets or exploit details in public issues.
+
+There is no release yet, so only the latest commit on `main` is maintained.
+
+## What is protected
+
+An interface document is untrusted, including when a trusted model wrote it, because the model may have read hostile text.
+
+| Threat | Control | Tests |
+| --- | --- | --- |
+| Running code, network or file access | The format cannot express them | `invalid/unknown-*` fixtures |
+| Script or link injection | No markup, URL or event-handler properties; unknown properties are refused; compiled JSON escapes `<` | `canonical_json_is_checked_as_strictly_as_source` |
+| Effects the user did not approve | Requests are inert; the host's broker needs a registered action, a current grant and, for consequential actions, confirmation in host UI | `tests/broker.rs` |
+| Misleading confirmation | Previews use the host's description and show parameters as data | `an_interface_reaches_an_effect_only_through_the_broker` |
+| Repeated or changed requests | One permit per instance and sequence; changed repeats refused; unknown outcomes never retried | `tests/broker.rs` |
+| Permission withdrawn while waiting | All checks run again on confirmation | `permission_is_checked_again_when_confirming` |
+| Exhausting memory or time | Limits on every input and a budget for every evaluation | `extreme_nesting_*`, `evaluation_work_is_bounded` |
+| Acting on half-received input | Incomplete interfaces refuse all events | `partial_interfaces_render_but_refuse_events` |
+| Disguised text | Control and directional override characters refused in documents and input | `hidden-direction`, `control-character` fixtures |
+
+## What the host must do
+
+- Draw text as text. Never insert it as HTML.
+- Show confirmations outside the area an interface can draw in, and make that area recognizable. An interface can still contain misleading *words*.
+- Authenticate and authorize again in the service that performs an action. The broker is a gate in the host, not a replacement for server-side checks.
+- Give each instance a new identity. The broker's record is in memory and does not survive a restart.
+- Keep secrets out of state and out of the documents given to a model.
+
+## Not yet covered
+
+Independent security review, coverage-guided fuzzing, denial-of-service testing of a graphical renderer, and signed releases. These are required before a Candidate.

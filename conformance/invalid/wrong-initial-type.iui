@@ -1,0 +1,2 @@
+// expect: type-mismatch 2:35
+interface A version "1" { state { a: integer = 1.5 } }

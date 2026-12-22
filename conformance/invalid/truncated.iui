@@ -1,0 +1,2 @@
+// expect: unexpected-end 3:1
+interface A version "1" { view { Text("cut off")

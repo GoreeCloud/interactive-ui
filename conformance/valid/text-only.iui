@@ -1,0 +1,1 @@
+interface Note version "1.0" { view { Text("Text is enough when no interaction is needed.") } }

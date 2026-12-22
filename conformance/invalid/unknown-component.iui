@@ -1,0 +1,2 @@
+// expect: unknown-component 2:34
+interface A version "1" { view { Script("alert(1)") } }

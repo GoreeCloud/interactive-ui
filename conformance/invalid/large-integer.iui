@@ -1,0 +1,2 @@
+// expect: limit-exceeded 2:48
+interface A version "1" { state { a: integer = 9007199254740992 } }

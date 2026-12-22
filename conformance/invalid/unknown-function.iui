@@ -1,0 +1,2 @@
+// expect: unknown-function 2:39
+interface A version "1" { view { Text(fetch("https://example.com")) } }
