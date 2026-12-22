@@ -22,6 +22,11 @@ createServer((request, response) => {
     response.writeHead(400).end();
     return;
   }
+  if (path === "/favicon.ico") {
+    // Browsers ask for one; this example has no icon.
+    response.writeHead(204).end();
+    return;
+  }
   const file = join(dist, path === "/" ? "index.html" : path);
   if (!file.startsWith(dist) || !existsSync(file) || !statSync(file).isFile()) {
     response.writeHead(404).end();
@@ -31,6 +36,7 @@ createServer((request, response) => {
     "content-type": types[extname(file)] ?? "application/octet-stream",
     "content-security-policy":
       "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; " +
+      "img-src 'self'; " +
       "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "x-content-type-options": "nosniff",
     "referrer-policy": "no-referrer",
