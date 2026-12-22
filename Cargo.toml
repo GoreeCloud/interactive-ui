@@ -32,3 +32,9 @@ lto = "fat"
 codegen-units = 1
 panic = "abort"
 strip = true
+
+[profile.android]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1

@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.2. External document version: 0.1.0. Last edited: 2026-12-22T12:27:32+00:00.
+Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T18:45:38+00:00.
 
 Nothing has been released.
 
@@ -15,13 +15,15 @@ Nothing has been released.
 - `@goreecloud/interactive-ui`: TypeScript SDK for browsers and Node, with streaming, snapshots and an action host.
 - `@goreecloud/interactive-ui-react`: renderer for all standard components, confirmation dialog and GoreeCloud UI 1.1 theme.
 - An independent example app with browser and accessibility tests.
+- InteractiveUI for Android: Kotlin library over the same core, Jetpack Compose renderer, confirmation dialog and an example app with the GoreeCloud UI theme.
 - Conformance fixtures, generated hostile-input tests and a timing example.
-- Continuous integration on Linux (x86-64 and Arm), Windows, macOS and WebAssembly.
+- Continuous integration on Linux (x86-64 and Arm), Windows, macOS, WebAssembly and an Android emulator.
 - The repository documentation files that were still missing.
 
 ### Changed
 
 - A button whose action never arrives becomes readable text instead of making the whole streamed interface unusable.
+- The bridge can hold several separate sets of interfaces, and turns an internal failure into an error on native platforms.
 - A missing value reports its original cause, such as division by zero.
 - Rendered inputs report the type of value they accept, and charts have the role `figure`.
 

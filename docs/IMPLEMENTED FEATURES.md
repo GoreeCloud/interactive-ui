@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.2. External document version: 0.1.0. Last edited: 2026-12-22T12:27:32+00:00.
+Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T18:45:38+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -19,17 +19,20 @@ Everything here is in source and covered by automated tests. Nothing is released
 | React renderer | Draws all standard components; hosts can replace or add components, text and theme | `apps/example/test` |
 | GoreeCloud UI theme | Uses the published 1.1.0 classes and tokens, in light and dark | `apps/example/test` |
 | Host confirmation | Modal dialog outside the interface, for one request at a time | `apps/example/test` |
+| Kotlin library | Runs the same core on Android, from any thread; reproduces every shared fixture | `native/android/interactive-ui` |
+| Compose renderer | Draws all standard components in the host's Material 3 theme; hosts can replace or add components, text and colors | `native/android/example` |
 | `iui` command | Validate, compile, preview with simulated input, list components | `crates/cli/tests/cli.rs` |
 
 ## Supported platforms
 
-Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The web packages are tested in Node, in Chromium, Firefox and WebKit on Linux, and in Chromium with a phone-sized screen. No real phone or tablet and no Safari on Apple hardware has been tested.
+Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The web packages are tested in Node, in Chromium, Firefox and WebKit on Linux, and in Chromium with a phone-sized screen. The Android library and example are tested on the build computer and on an Android 16 emulator with 16 KiB memory pages. They include code for Arm64 and x86-64. No real phone or tablet and no Safari on Apple hardware has been tested.
 
 ## Limitations
 
-- Every sample passes automated accessibility checks and fits a 320-pixel screen, with and without GoreeCloud UI. Nobody has tested it with a screen reader yet.
+- On the web, every sample passes automated accessibility checks and fits a 320-pixel screen, with and without GoreeCloud UI. On Android, every sample passes the automated checks of the Accessibility Test Framework. Nobody has tested either with a screen reader yet.
 - The WebAssembly file is about 430 KiB before compression.
-- Custom components can be drawn in React, but their contracts can only be registered from Rust.
+- Custom components can be drawn in React and Compose, but their contracts can only be registered from Rust.
+- On Android, what a user entered is lost when the system ends the app, unless the host saves it.
 - Request history is kept in memory only.
 - `step` is advice to the host; values between steps are accepted.
 - Decimal numbers use ordinary binary floating point, so amounts of money can round differently from decimal arithmetic.

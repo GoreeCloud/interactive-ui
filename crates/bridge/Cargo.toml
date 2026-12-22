@@ -14,8 +14,12 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 interactive-ui-core = { path = "../core", version = "0.1.0-alpha.1" }
 
+[features]
+# Export the C interface in `include/interactive_ui.h` from native libraries.
+c-api = []
+
 # Not inherited: exporting a function by name counts as unsafe code. There are
-# no unsafe blocks, and `wasm.rs` is the only module that may export.
+# no unsafe blocks, and `exports.rs` is the only module that may export.
 [lints.rust]
 unsafe_code = "deny"
 unused_must_use = "deny"
