@@ -169,9 +169,11 @@ class ExampleTest {
         show("memory-calculator")
         compose.mainClock.autoAdvance = false
         button("Stream it").performClick()
-        while (compose.onAllNodesWithContentDescription("Services").fetchSemanticsNodes().isEmpty()) {
-            check(compose.mainClock.currentTime < 20_000) { "The slider never arrived" }
-            compose.mainClock.advanceTimeByFrame()
+        // The complete interface leaves first. Then a new slider arrives.
+        for (arrived in listOf(false, true)) {
+            compose.mainClock.advanceTimeUntil(10_000) {
+                compose.onAllNodesWithContentDescription("Services").fetchSemanticsNodes().isNotEmpty() == arrived
+            }
         }
         compose.onNodeWithContentDescription("Services").assertIsNotEnabled()
         compose.mainClock.autoAdvance = true
