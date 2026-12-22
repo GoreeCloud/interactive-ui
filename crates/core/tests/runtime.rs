@@ -4,7 +4,7 @@
 
 use interactive_ui_core::{
     compile, Catalog, Code, Compiler, ComponentDef, Document, EvalError, Event, EventError,
-    Instance, Limits, PropType, Recovery, RenderNode, Value,
+    Instance, Limits, PropType, Recovery, RenderNode, Update, Value,
 };
 
 fn start(source: &str) -> Instance {
@@ -191,7 +191,7 @@ fn missing_values_are_explained_and_do_not_spread_to_other_parts() {
     assert_eq!(ui.computed("each"), Some(&Err(EvalError::DivisionByZero)));
     let view = ui.render();
     let each = find(&view, "$0").unwrap();
-    assert_eq!(each.unavailable["value"], EvalError::Unavailable);
+    assert_eq!(each.unavailable["value"], EvalError::DivisionByZero);
     assert_eq!(find(&view, "$1").unwrap().props["value"], Value::Int(10));
     ui.dispatch(&input("$2", Value::Int(5))).unwrap();
     assert_eq!(ui.computed("rounded"), Some(&Ok(Value::Int(2))));
@@ -293,6 +293,41 @@ fn substitution_keeps_the_rest_of_a_flawed_interface() {
         "# Kept\n[Hologram is not available here] Sales — Up 4%\nInside\n\
          [Metric is not available here] No value\nAlso kept\n"
     );
+}
+
+#[test]
+fn a_button_without_its_action_does_not_disable_the_rest() {
+    let source = r#"interface A version "1" {
+        state { n: integer = 1 }
+        view {
+          Row { Button("Buy now", id: "buy", action: buy) Button("More", id: "more", action: more) }
+        }
+        action more { n = n + 1 }
+      }"#;
+    let (catalog, limits) = (Catalog::standard(), Limits::default());
+    assert_eq!(
+        compile(source, &catalog, &limits).unwrap_err().code,
+        Code::UnknownAction
+    );
+    let mut compiler = Compiler::new(catalog.clone(), limits.clone(), Recovery::Substitute);
+    compiler.push(source).unwrap();
+    compiler.end().unwrap();
+    assert_eq!(compiler.warnings()[0].code, Code::UnknownAction);
+    let updates = compiler.take_updates();
+    assert!(updates.contains(&Update::Replaced("buy".into())));
+    let document = compiler.document().clone();
+    let json = document.to_json().to_compact();
+    assert_eq!(
+        Document::from_json(&json, &catalog, &limits).unwrap(),
+        document
+    );
+    let mut ui = Instance::new(document, catalog, limits, "test", 1);
+    assert_eq!(
+        interactive_ui_core::to_text(&ui.render()),
+        "[Button is not available here] Buy now\n[More]\n"
+    );
+    assert_eq!(ui.dispatch(&press("buy")), Err(EventError::NotSupported));
+    assert!(ui.dispatch(&press("more")).is_ok());
 }
 
 #[test]

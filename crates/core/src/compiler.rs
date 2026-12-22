@@ -37,6 +37,9 @@ pub enum Update {
         parent: Option<String>,
     },
     Action(String),
+    /// A component already shown became a readable stand-in, because the
+    /// action it needs was never declared.
+    Replaced(String),
     Completed,
 }
 
@@ -97,6 +100,15 @@ impl Compiler {
             balance: 0,
             scanned: 0,
         }
+    }
+
+    /// Wrap a document that was already accepted, for hosts that treat stored
+    /// and streamed interfaces alike. Later input is refused.
+    pub fn finished(document: Document, catalog: Catalog) -> Self {
+        let mut compiler = Compiler::new(catalog, Limits::default(), Recovery::Strict);
+        compiler.section = Section::End;
+        compiler.builder.document = document;
+        compiler
     }
 
     /// The valid part received so far. It stays available after a failure.
@@ -192,6 +204,13 @@ impl Compiler {
         }
         lexed.map_err(|d| self.fail(d))?;
         if end && !self.builder.document.complete {
+            if self.recovery == Recovery::Substitute {
+                for (id, problem) in self.builder.missing_actions() {
+                    self.builder.withdraw(&id);
+                    self.warnings.push(problem);
+                    self.updates.push(Update::Replaced(id));
+                }
+            }
             self.builder.finish().map_err(|d| self.fail(d))?;
             self.updates.push(Update::Completed);
         }

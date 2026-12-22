@@ -103,6 +103,25 @@ pub enum Denial {
     Overloaded,
 }
 
+impl Denial {
+    /// Stable, machine-readable reason.
+    pub fn code(self) -> &'static str {
+        match self {
+            Denial::UnknownAction => "unknown-action",
+            Denial::NotGranted => "not-granted",
+            Denial::Expired => "expired",
+            Denial::UsesExhausted => "uses-exhausted",
+            Denial::StaleRevision => "stale-revision",
+            Denial::InvalidParams => "invalid-params",
+            Denial::Conflict => "conflict",
+            Denial::Declined => "declined",
+            Denial::UnknownRequest => "unknown-request",
+            Denial::AlreadyHandled => "already-handled",
+            Denial::Overloaded => "overloaded",
+        }
+    }
+}
+
 impl fmt::Display for Denial {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
@@ -156,6 +175,10 @@ impl Permit {
 
     pub fn params(&self) -> &BTreeMap<String, Value> {
         &self.params
+    }
+
+    pub fn request(&self) -> &RequestId {
+        &self.request
     }
 
     /// Stable key to forward to services that support idempotent requests.

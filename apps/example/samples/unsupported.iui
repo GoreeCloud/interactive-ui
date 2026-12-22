@@ -1,0 +1,15 @@
+// What a model might get wrong: the rest stays usable.
+interface Flawed version "0.1" {
+  state { seats: integer = 2 }
+  view {
+    Heading("Book seats")
+    Hologram("Seat map", detail: "Rows A to F")
+    NumberInput("Seats", bind: seats, min: 1, max: 6)
+    Text("<img src=x onerror=alert(1)> is shown as text.")
+    Row {
+      Button("Hold seats", action: hold)
+      Button("One more", id: "more", action: more, disabled: seats >= 6)
+    }
+  }
+  action more { seats = seats + 1 }
+}

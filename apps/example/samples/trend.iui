@@ -1,0 +1,19 @@
+// A line chart with negative values, a missing value and a wide table.
+interface Trend version "0.1" {
+  state { days: integer = 0; currency: string = "EUR" }
+  computed { average = 1240 / days }
+  view {
+    Heading("Balance over time")
+    Row {
+      Metric("Average per day", average, unit: "EUR")
+      Select("Currency", bind: currency, options: ["EUR", "USD"])
+      Slider("Days", bind: days, min: 0, max: 31)
+    }
+    Chart("Balance", kind: "line", labels: ["Mon", "Tue", "Wed", "Thu", "Fri"], values: [120, -40, 60.5, 310, 275], unit: "EUR")
+    Chart("Change", kind: "bar", labels: ["Mon", "Tue", "Wed", "Thu", "Fri"], values: [120, -160, 100.5, 249.5, -35])
+    Table("Transactions", columns: ["Day", "Description", "Category", "Reference", "Amount"], rows: [
+      ["Mon", "Salary correction", "Income", "2026-12-14/0001", 120],
+      ["Tue", "Electricity, annual settlement", "Household", "2026-12-15/0002", -160],
+    ])
+  }
+}

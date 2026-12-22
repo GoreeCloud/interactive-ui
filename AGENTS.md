@@ -1,6 +1,6 @@
 # Repository agent instructions
 
-Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-22T11:49:03+00:00.
+Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T12:27:32+00:00.
 
 Scope: entire repository.
 
@@ -13,6 +13,9 @@ Scope: entire repository.
 - Expressions must stay deterministic across platforms. Do not add functions whose results depend on the platform's math library, time, locale or randomness.
 - Every new input needs a limit, and every new recursion a bound.
 - The core has no third-party crates. Adding one needs a reviewed reason, license and pinned version, plus updates to `docs/INTEGRATIONS.md` and the CI check.
+- Bindings call `crates/bridge`; do not add rules to them. A binding must reproduce the `conformance` fixtures.
+- Renderers draw text as text, get appearance from a `Theme`, keep confirmation outside the interface, and never rely on color alone.
+- Set `PLAYWRIGHT_SKIP_BROWSER_GC=1` when installing browsers on a shared computer. Otherwise Playwright deletes browsers that other projects use.
 - Distinguish planned from verified behavior in all documentation.
 
 ## Checks
@@ -23,7 +26,12 @@ cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 IUI_FUZZ_CASES=200000 cargo test --release -p interactive-ui-core --test robustness
 python3 scripts/check-schema.py
+npm ci --ignore-scripts && npm run build
+npm test -w packages/typescript -w packages/react
+npm test -w apps/example
 ```
+
+`node test/shots.mjs OUT` in `apps/example` saves screenshots. Look at them after any change to how things are drawn.
 
 After an intended change to output, run `IUI_BLESS=1 cargo test -p interactive-ui-core --test conformance` and review every changed fixture. A change to an existing fixture is a protocol change: update the specification with it.
 

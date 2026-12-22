@@ -269,7 +269,7 @@ impl Catalog {
                 .required("columns", List)
                 .required("rows", List)
                 .positional(1),
-            ComponentDef::new("Chart", "img")
+            ComponentDef::new("Chart", "figure")
                 .required("label", Text)
                 .required("kind", choice(&["bar", "line"]))
                 .required("labels", List)

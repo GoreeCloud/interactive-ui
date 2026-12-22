@@ -1,6 +1,6 @@
 # Security
 
-Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-22T11:49:03+00:00.
+Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T12:27:32+00:00.
 
 ## Report a problem
 
@@ -22,11 +22,14 @@ An interface document is untrusted, including when a trusted model wrote it, bec
 | Permission withdrawn while waiting | All checks run again on confirmation | `permission_is_checked_again_when_confirming` |
 | Exhausting memory or time | Limits on every input and a budget for every evaluation | `extreme_nesting_*`, `evaluation_work_is_bounded` |
 | Acting on half-received input | Incomplete interfaces refuse all events | `partial_interfaces_render_but_refuse_events` |
+| Script injection in a web page | React draws every value as text; the example runs under a policy without inline script or style | `hostile text stays text`, any policy violation fails the browser tests |
+| An interface imitating the confirmation | The React dialog is host-owned, modal and outside the interface; Cancel has the focus | `an action runs only after confirming in the app's own dialog` |
 | Disguised text | Control and directional override characters refused in documents and input | `hidden-direction`, `control-character` fixtures |
 
 ## What the host must do
 
-- Draw text as text. Never insert it as HTML.
+- Draw text as text. Never insert it as HTML. Custom React components must follow this too.
+- Allow `'wasm-unsafe-eval'` in a content security policy that restricts scripts. It permits WebAssembly only, not `eval`.
 - Show confirmations outside the area an interface can draw in, and make that area recognizable. An interface can still contain misleading *words*.
 - Authenticate and authorize again in the service that performs an action. The broker is a gate in the host, not a replacement for server-side checks.
 - Give each instance a new identity. The broker's record is in memory and does not survive a restart.
@@ -34,4 +37,4 @@ An interface document is untrusted, including when a trusted model wrote it, bec
 
 ## Not yet covered
 
-Independent security review, coverage-guided fuzzing, denial-of-service testing of a graphical renderer, and signed releases. These are required before a Candidate.
+Independent security review, coverage-guided fuzzing, drawing very large interfaces in a browser, and signed releases. These are required before a Candidate.

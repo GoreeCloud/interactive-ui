@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T11:51:31+00:00.
+Internal document revision: rev.2. External document version: 0.1.0. Last edited: 2026-12-22T12:27:32+00:00.
 
 Nothing has been released.
 
@@ -11,9 +11,19 @@ Nothing has been released.
 - Draft protocol 0.1 with JSON Schema, and draft authoring language 0.1.
 - `interactive-ui-core`: resumable compiler, canonical JSON, component catalog, bounded expressions, reactive state, action broker and plain-text fallback.
 - `iui` command: validate, compile, preview and list components.
+- `interactive-ui-bridge`: JSON commands over the core, built as WebAssembly with no imports.
+- `@goreecloud/interactive-ui`: TypeScript SDK for browsers and Node, with streaming, snapshots and an action host.
+- `@goreecloud/interactive-ui-react`: renderer for all standard components, confirmation dialog and GoreeCloud UI 1.1 theme.
+- An independent example app with browser and accessibility tests.
 - Conformance fixtures, generated hostile-input tests and a timing example.
 - Continuous integration on Linux (x86-64 and Arm), Windows, macOS and WebAssembly.
 - The repository documentation files that were still missing.
+
+### Changed
+
+- A button whose action never arrives becomes readable text instead of making the whole streamed interface unusable.
+- A missing value reports its original cause, such as division by zero.
+- Rendered inputs report the type of value they accept, and charts have the role `figure`.
 
 ### Earlier
 

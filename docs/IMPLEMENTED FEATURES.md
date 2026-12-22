@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T11:51:31+00:00.
+Internal document revision: rev.2. External document version: 0.1.0. Last edited: 2026-12-22T12:27:32+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -15,15 +15,21 @@ Everything here is in source and covered by automated tests. Nothing is released
 | Action broker | Default-deny grants, confirmation, revocation, single use and receipts for external actions | `tests/broker.rs` |
 | Action Preview | Host-described preview kept separate from execution | `tests/broker.rs` |
 | Text fallback | Plain-text form of any interface | `conformance/valid/*.txt` |
+| TypeScript SDK | Runs the same core in browsers and Node; reproduces every shared fixture | `packages/typescript/test` |
+| React renderer | Draws all standard components; hosts can replace or add components, text and theme | `apps/example/test` |
+| GoreeCloud UI theme | Uses the published 1.1.0 classes and tokens, in light and dark | `apps/example/test` |
+| Host confirmation | Modal dialog outside the interface, for one request at a time | `apps/example/test` |
 | `iui` command | Validate, compile, preview with simulated input, list components | `crates/cli/tests/cli.rs` |
 
 ## Supported platforms
 
-Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The core also builds for `wasm32-unknown-unknown`; it has not been run in a browser. No mobile platform is tested.
+Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The web packages are tested in Node, in Chromium, Firefox and WebKit on Linux, and in Chromium with a phone-sized screen. No real phone or tablet and no Safari on Apple hardware has been tested.
 
 ## Limitations
 
-- There is no graphical renderer. Components declare a role and label, but no rendered interface has been tested with assistive technology.
+- Every sample passes automated accessibility checks and fits a 320-pixel screen, with and without GoreeCloud UI. Nobody has tested it with a screen reader yet.
+- The WebAssembly file is about 430 KiB before compression.
+- Custom components can be drawn in React, but their contracts can only be registered from Rust.
 - Request history is kept in memory only.
 - `step` is advice to the host; values between steps are accepted.
 - Decimal numbers use ordinary binary floating point, so amounts of money can round differently from decimal arithmetic.

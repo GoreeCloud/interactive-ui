@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/cli"]
+members = ["crates/core", "crates/cli", "crates/bridge"]
 
 [workspace.package]
 version = "0.1.0-alpha.1"
@@ -24,3 +24,11 @@ panic = "deny"
 lto = "thin"
 overflow-checks = true
 strip = "debuginfo"
+
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

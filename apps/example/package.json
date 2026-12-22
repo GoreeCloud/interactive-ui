@@ -1,0 +1,27 @@
+{
+  "name": "@goreecloud/interactive-ui-example",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "description": "An independent app that hosts InteractiveUI interfaces without AI or a server",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node build.mjs",
+    "start": "node serve.mjs",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@goreecloud/interactive-ui": "0.1.0-alpha.1",
+    "@goreecloud/interactive-ui-react": "0.1.0-alpha.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@goreecloud/ui": "https://github.com/GoreeCloud/gc-ui/releases/download/v1.1.0/goreecloud-ui-1.1.0.tgz",
+    "@playwright/test": "1.66.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2"
+  }
+}
