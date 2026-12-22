@@ -21,8 +21,8 @@ mkdir -p "$ANDROID_AVD_HOME"
 (yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
 echo no | "$tools/avdmanager" create avd --name test --package "$image" --device pixel_7 --force > /dev/null
 
-# Leave memory for the build tool that installs and watches the tests.
-"$ANDROID_HOME/emulator/emulator" -avd test -memory 3072 -cores 2 -no-window -no-audio -no-boot-anim -no-snapshot \
+# With less memory, Android ends apps during the tests, which looks like a crash.
+"$ANDROID_HOME/emulator/emulator" -avd test -memory 6144 -cores 2 -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
 emulator=$!
 finish() {
