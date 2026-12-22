@@ -18,8 +18,8 @@ use interactive_ui_core::{
 };
 use std::collections::BTreeMap;
 
-#[cfg(target_arch = "wasm32")]
-mod wasm;
+#[cfg(any(target_arch = "wasm32", feature = "c-api", test))]
+mod exports;
 
 /// Nesting allowed in a command. Documents are passed as text, so commands
 /// themselves are shallow.

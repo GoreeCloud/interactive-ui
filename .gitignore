@@ -4,3 +4,8 @@ dist/
 test-results/
 playwright-report/
 *.tsbuildinfo
+/native/android/interactive-ui/src/main/jniLibs/
+.gradle/
+build/
+local.properties
+.kotlin/

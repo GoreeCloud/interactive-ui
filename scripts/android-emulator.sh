@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Start a disposable Android emulator on a GitHub-hosted runner and run a
+# command while it is available. Refuses to run anywhere else, so that it
+# never disturbs a developer's own devices.
+#
+#   scripts/android-emulator.sh SYSTEM_IMAGE COMMAND...
+set -euo pipefail
+
+if [[ "${RUNNER_ENVIRONMENT:-}" != github-hosted ]]; then
+  echo "This script only runs on GitHub-hosted runners." >&2
+  exit 1
+fi
+image=$1
+shift
+tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+adb="$ANDROID_HOME/platform-tools/adb"
+export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+
+[[ -w /dev/kvm ]] || sudo setfacl -m "u:$(id -u):rw" /dev/kvm
+(yes || true) | "$tools/sdkmanager" --install emulator platform-tools "$image" > /dev/null
+echo no | "$tools/avdmanager" create avd --name test --package "$image" --device pixel_7 --force > /dev/null
+
+"$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
+  -gpu swiftshader_indirect -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 &
+emulator=$!
+trap '"$adb" emu kill > /dev/null 2>&1 || kill "$emulator" 2> /dev/null || true' EXIT
+
+for _ in $(seq 180); do
+  kill -0 "$emulator" 2> /dev/null || { tail -50 "$RUNNER_TEMP/emulator.log" >&2; exit 1; }
+  [[ "$("$adb" shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" == 1 ]] && break
+  sleep 2
+done
+[[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" == 1 ]] || { echo "The emulator did not start." >&2; exit 1; }
+for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
+  "$adb" shell settings put global "$scale" 0
+done
+echo "Android $("$adb" shell getprop ro.build.version.release), page size $("$adb" shell getconf PAGE_SIZE)"
+"$@"

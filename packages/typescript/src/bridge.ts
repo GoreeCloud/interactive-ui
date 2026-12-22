@@ -11,20 +11,23 @@ export class InteractiveUIError extends Error {
 
 interface Exports {
   readonly memory: WebAssembly.Memory;
+  iui_open(): number;
   iui_input(length: number): number;
-  iui_call(): number;
+  iui_call(handle: number): number;
   iui_output(): number;
 }
 
 /** Sends JSON commands to the WebAssembly module. */
 export class Bridge {
   readonly #exports: Exports;
+  readonly #handle: number;
   readonly #encoder = new TextEncoder();
   readonly #decoder = new TextDecoder("utf-8", { fatal: true });
   #broken = false;
 
   constructor(instance: WebAssembly.Instance) {
     this.#exports = instance.exports as unknown as Exports;
+    this.#handle = this.#exports.iui_open();
   }
 
   call<T>(command: { readonly op: string } & Record<string, unknown>): T {
@@ -37,7 +40,7 @@ export class Bridge {
       const { memory } = this.#exports;
       const input = this.#exports.iui_input(bytes.length);
       new Uint8Array(memory.buffer, input, bytes.length).set(bytes);
-      const length = this.#exports.iui_call();
+      const length = this.#exports.iui_call(this.#handle);
       // The buffer is looked up again because the call may have grown it.
       const output = new Uint8Array(memory.buffer, this.#exports.iui_output(), length);
       reply = JSON.parse(this.#decoder.decode(output)) as typeof reply;

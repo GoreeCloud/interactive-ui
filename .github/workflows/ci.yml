@@ -149,13 +149,74 @@ jobs:
         env:
           BROWSERS: ${{ matrix.browser }}
 
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GC_UI_SOURCE: ${{ github.workspace }}/.gc-ui
+      GC_UI_REVISION: 2733f0eaa16f0c43b745a9042550d68c1ab07ef6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: GoreeCloud/gc-ui
+          ref: ${{ env.GC_UI_REVISION }}
+          path: .gc-ui
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: 9.4.1
+          # Only main writes the cache. Pull requests can read it.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - run: rustup toolchain install "$RUST_CURRENT" --profile minimal --target aarch64-linux-android,x86_64-linux-android
+      - run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+      - run: node scripts/build-android.mjs
+        env:
+          RUST_TOOLCHAIN: ${{ env.RUST_CURRENT }}
+      - name: Test on this computer and build
+        working-directory: native/android
+        run: >
+          gradle --no-daemon --console=plain
+          :interactive-ui:testDebugUnitTest :interactive-ui:lintDebug
+          :interactive-ui-compose:lintDebug
+          :example:testDebugUnitTest :example:lintDebug :example:assembleDebug
+      - name: Check the installable app
+        run: |
+          apk=native/android/example/build/outputs/apk/debug/example-debug.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          unzip -l "$apk" | grep libinteractiveui.so
+          permissions=$("$tools/aapt" dump permissions "$apk" | grep "uses-permission" | grep -v DYNAMIC_RECEIVER_NOT_EXPORTED || true)
+          test -z "$permissions" || { echo "::error::Unexpected permission: $permissions"; exit 1; }
+      - name: Test on an Android emulator with 16 KiB memory pages
+        working-directory: native/android
+        run: >
+          ../../scripts/android-emulator.sh "system-images;android-36;google_apis_ps16k;x86_64"
+          gradle --no-daemon --console=plain :interactive-ui:connectedDebugAndroidTest :example:connectedDebugAndroidTest
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: android
+          path: |
+            native/android/example/build/shots/
+            native/android/example/build/outputs/apk/debug/example-debug.apk
+            native/android/*/build/reports/
+          retention-days: 7
+
   # One stable name for branch protection to require.
   ci:
     if: always()
-    needs: [lint, test, oldest-rust, webassembly, fuzz, schema, web, browsers]
+    needs: [lint, test, oldest-rust, webassembly, fuzz, schema, web, browsers, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: test "$RESULTS" = "success success success success success success success success"
+      - run: test "$RESULTS" = "success success success success success success success success success"
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
