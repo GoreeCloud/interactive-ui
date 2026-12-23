@@ -186,7 +186,7 @@ class ExampleTest {
         appears("service.restart: succeeded (simulated)")
         compose.onNode(isDialog()).assertDoesNotExist()
         // The action cleared the field, which must not keep the old text.
-        field("Reason").assertTextContains("Why?", substring = true)
+        compose.onAllNodesWithText("Slow").assertCountEquals(0)
     }
 
     @Test
