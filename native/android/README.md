@@ -1,6 +1,6 @@
 # InteractiveUI for Android
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T18:45:38+00:00.
+Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-23T18:46:31+00:00.
 
 Draws InteractiveUI interfaces with Jetpack Compose on Android 8.0 and later. Not published yet; build it from this repository.
 
@@ -8,7 +8,7 @@ Draws InteractiveUI interfaces with Jetpack Compose on Android 8.0 and later. No
 | --- | --- |
 | `interactive-ui` | Kotlin access to the shared Rust core. It has no dependencies of its own |
 | `interactive-ui-compose` | Draws interfaces with Material 3, in your app's theme |
-| `example` | An ordinary app with the GoreeCloud UI theme. It uses no AI, account, network or permission |
+| `example` | An ordinary app with the GoreeCloud UI theme and the [official icon](https://github.com/GoreeCloud/brand-assets/tree/main/products/interactive-ui). It uses no AI, account, network or permission |
 
 All rules stay in the Rust core, so an interface behaves the same on Android and on the web. Kotlin only passes text to it and draws the result.
 

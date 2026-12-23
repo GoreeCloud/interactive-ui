@@ -1,6 +1,8 @@
 # InteractiveUI
 
-Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-22T18:45:38+00:00.
+<img src="apps/example/src/icon.svg" width="96" alt="">
+
+Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T18:46:31+00:00.
 
 Open-source, model-agnostic intelligent and generative UI infrastructure for AI agents, applications and services.
 
@@ -69,4 +71,4 @@ For Android, see [InteractiveUI for Android](native/android/README.md).
 
 No AI provider, hosted service or GoreeCloud account is required. GoreeCloud AI is the first planned consumer.
 
-Apache-2.0. See [LICENSE](LICENSE). The code is original. The runtime has no third-party dependencies; [integrations](docs/INTEGRATIONS.md) lists what the web and Android packages and the tests use.
+Apache-2.0. See [LICENSE](LICENSE). The icon comes from [brand-assets](https://github.com/GoreeCloud/brand-assets/tree/main/products/interactive-ui) and is not covered by that license. The code is original. The runtime has no third-party dependencies; [integrations](docs/INTEGRATIONS.md) lists what the web and Android packages and the tests use.

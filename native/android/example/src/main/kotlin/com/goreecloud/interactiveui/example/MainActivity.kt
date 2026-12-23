@@ -80,7 +80,7 @@ private val SAMPLES = mapOf(
 /** An ordinary app that shows interfaces without AI, an account or a server. */
 @Composable
 fun ExampleApp(initial: String = "memory-calculator", dark: Boolean = isSystemInDarkTheme()) {
-    GoreeCloudExpressiveTheme(customAccent = Color(0xFF5146C8), darkTheme = dark) {
+    GoreeCloudExpressiveTheme(customAccent = Color(0xFF4338B0), darkTheme = dark) {
         val iui = remember { InteractiveUi() }
         DisposableEffect(iui) { onDispose { iui.close() } }
         var sample by remember { mutableStateOf(initial) }

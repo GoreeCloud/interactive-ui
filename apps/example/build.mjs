@@ -21,6 +21,7 @@ await build({
   logLevel: "info",
 });
 copyFileSync(`${here}src/index.html`, `${dist}index.html`);
+copyFileSync(`${here}src/icon.svg`, `${dist}icon.svg`);
 copyFileSync(`${here}src/app.css`, `${dist}app.css`);
 copyFileSync(require.resolve("@goreecloud/interactive-ui/interactive-ui.wasm"), `${dist}interactive-ui.wasm`);
 copyFileSync(require.resolve("@goreecloud/interactive-ui-react/styles.css"), `${dist}interactive-ui.css`);
