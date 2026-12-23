@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,11 +24,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
 import com.goreecloud.interactiveui.ActionDefinition
 import com.goreecloud.interactiveui.ActionHost
 import com.goreecloud.interactiveui.ActionResult
@@ -61,10 +61,68 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val state: ExampleState by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { ExampleApp() }
+        setContent { ExampleApp(state) }
+    }
+}
+
+/**
+ * What must outlive the screen. Android builds a new screen when the phone is
+ * turned or changes to dark mode, and nobody should lose their input then.
+ */
+class ExampleState(initial: String) : ViewModel() {
+    constructor() : this("memory-calculator")
+
+    internal val iui = InteractiveUi()
+    internal var allowed by mutableStateOf(true)
+    internal var session by mutableStateOf(Session(iui, initial, stream = false))
+        private set
+
+    internal fun show(sample: String, stream: Boolean = false) {
+        // Choosing what is already open must not clear it.
+        if (sample == session.sample && !stream && !session.stream) return
+        session = Session(iui, sample, stream)
+    }
+
+    public override fun onCleared() {
+        iui.close()
+    }
+}
+
+/** One interface on the screen, with what its host knows about it. */
+internal class Session(iui: InteractiveUi, val sample: String, val stream: Boolean) {
+    val ui = iui.open()
+    val log = mutableStateListOf<String>()
+
+    private var received = 0
+
+    /** Take in the next [count] characters. Returns false when all are there. */
+    fun receive(source: String, count: Int): Boolean {
+        if (received == source.length) return false
+        val piece = source.drop(received).take(count)
+        ui.push(piece)
+        received += piece.length
+        if (received == source.length) ui.end()
+        return true
+    }
+
+    val broker = iui.createBroker().apply {
+        register(
+            ActionDefinition(
+                "service.restart",
+                "Restart a service",
+                Effect.Write,
+                mapOf(
+                    "service" to ParamDefinition(ValueType.String),
+                    "reason" to ParamDefinition(ValueType.String),
+                    "attempt" to ParamDefinition(ValueType.Integer),
+                ),
+            ),
+        )
     }
 }
 
@@ -81,13 +139,10 @@ private const val WITH_ACTIONS = "external-action"
 
 /** An ordinary app that shows interfaces without AI, an account or a server. */
 @Composable
-fun ExampleApp(initial: String = "memory-calculator", dark: Boolean = isSystemInDarkTheme()) {
+fun ExampleApp(state: ExampleState, dark: Boolean = isSystemInDarkTheme()) {
     GoreeCloudExpressiveTheme(customAccent = Color(0xFF4338B0), darkTheme = dark) {
-        val iui = remember { InteractiveUi() }
-        DisposableEffect(iui) { onDispose { iui.close() } }
-        var sample by remember { mutableStateOf(initial) }
-        var streams by remember { mutableIntStateOf(0) }
-        var allowed by remember { mutableStateOf(true) }
+        val session = state.session
+        val sample = session.sample
         Surface(Modifier.fillMaxSize()) {
             Column(
                 Modifier
@@ -110,24 +165,21 @@ fun ExampleApp(initial: String = "memory-calculator", dark: Boolean = isSystemIn
                         for ((id, name) in SAMPLES) {
                             FilterChip(
                                 selected = id == sample,
-                                onClick = {
-                                    sample = id
-                                    streams = 0
-                                },
+                                onClick = { state.show(id) },
                                 label = { Text(name) },
                             )
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { streams++ }) { Text("Stream it") }
+                        TextButton(onClick = { state.show(sample, stream = true) }) { Text("Stream it") }
                         if (sample == WITH_ACTIONS) {
-                            TextButton(onClick = { allowed = !allowed }) {
-                                Text(if (allowed) "Forbid restarts" else "Allow restarts")
+                            TextButton(onClick = { state.allowed = !state.allowed }) {
+                                Text(if (state.allowed) "Forbid restarts" else "Allow restarts")
                             }
                         }
                     }
                     HorizontalDivider()
-                    key(sample, streams) { Sample(iui, sample, stream = streams > 0, allowed) }
+                    key(session) { Sample(session, state.allowed) }
                 }
             }
         }
@@ -135,46 +187,22 @@ fun ExampleApp(initial: String = "memory-calculator", dark: Boolean = isSystemIn
 }
 
 @Composable
-private fun Sample(iui: InteractiveUi, name: String, stream: Boolean, allowed: Boolean) {
+private fun Sample(session: Session, allowed: Boolean) {
+    val ui = session.ui
+    val broker = session.broker
+    val log = session.log
     val assets = LocalContext.current.assets
-    val source = remember { assets.open("$name.iui").use { it.readBytes().decodeToString() } }
-    val ui = remember {
-        iui.open().apply {
-            if (!stream) {
-                push(source)
-                end()
-            }
+    val source = remember {
+        assets.open("${session.sample}.iui").use { it.readBytes().decodeToString() }.also {
+            if (!session.stream) session.receive(it, it.length)
         }
     }
-    LaunchedEffect(ui) {
-        if (stream) {
-            // Deliver text the way a model would, a few characters at a time.
-            for (piece in source.chunked(6)) {
-                ui.push(piece)
-                delay(12)
-            }
-            ui.end()
-        }
+    LaunchedEffect(session) {
+        // Deliver text the way a model would, a few characters at a time.
+        while (session.receive(source, 6)) delay(12)
     }
 
     val confirmation = rememberConfirmation()
-    val log = remember { mutableStateListOf<String>() }
-    val broker = remember {
-        iui.createBroker().apply {
-            register(
-                ActionDefinition(
-                    "service.restart",
-                    "Restart a service",
-                    Effect.Write,
-                    mapOf(
-                        "service" to ParamDefinition(ValueType.String),
-                        "reason" to ParamDefinition(ValueType.String),
-                        "attempt" to ParamDefinition(ValueType.Integer),
-                    ),
-                ),
-            )
-        }
-    }
     // This example has no services, so the effect is simulated.
     val host = remember { ActionHost(broker, confirmation::confirm) { delay(50) } }
     LaunchedEffect(allowed) {
@@ -203,7 +231,7 @@ private fun Sample(iui: InteractiveUi, name: String, stream: Boolean, allowed: B
         },
         colors = GoreeCloudTheme.colors.run { InterfaceColors(positive, warning, negative) },
     )
-    if (name == WITH_ACTIONS) {
+    if (session.sample == WITH_ACTIONS) {
         HorizontalDivider()
         Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
             if (log.isEmpty()) Text("No actions requested yet.", style = MaterialTheme.typography.bodyMedium)

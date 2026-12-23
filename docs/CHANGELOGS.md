@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T19:45:01+00:00.
+Internal document revision: rev.6. External document version: 0.5.0. Last edited: 2026-12-23T21:13:52+00:00.
 
 Nothing has been released.
 
@@ -28,6 +28,9 @@ Nothing has been released.
 - On Android, a small table fills its frame, and the example refuses 32-bit phones, where it would have crashed.
 - Progress amounts have at most one decimal and never round up to complete, on Android and the web.
 - The Android example shows its restart button and action log only where they apply.
+- On Android, pressing a button puts the on-screen keyboard away, which used to cover the result.
+- On Android, the success, warning and danger marks grow with large text.
+- The Android example keeps what was entered when the phone is turned or changes to dark mode.
 - A missing value reports its original cause, such as division by zero.
 - Rendered inputs report the type of value they accept, and charts have the role `figure`.
 

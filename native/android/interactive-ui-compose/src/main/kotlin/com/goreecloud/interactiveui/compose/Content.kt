@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.goreecloud.interactiveui.ViewNode
 import kotlin.math.abs
 import kotlin.math.floor
@@ -156,7 +158,8 @@ private fun InterfaceScope.ToneMark(tone: Tone) {
     }
     Box(
         Modifier
-            .size(20.dp)
+            // Grows with the text inside it.
+            .size(with(LocalDensity.current) { 20.sp.toDp() })
             .border(BorderStroke(1.5.dp, color), CircleShape)
             .clearAndSetSemantics { contentDescription = word },
         contentAlignment = Alignment.Center,

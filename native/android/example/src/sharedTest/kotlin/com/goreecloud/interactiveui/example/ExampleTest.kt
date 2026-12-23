@@ -2,6 +2,7 @@ package com.goreecloud.interactiveui.example
 
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -46,7 +48,7 @@ class ExampleTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private fun show(sample: String, dark: Boolean = false) = compose.setContent { ExampleApp(sample, dark) }
+    private fun show(sample: String, dark: Boolean = false) = compose.setContent { ExampleApp(remember { ExampleState(sample) }, dark) }
 
     private fun button(label: String): SemanticsNodeInteraction =
         compose.onNode(hasText(label) and hasClickAction())
@@ -90,6 +92,8 @@ class ExampleTest {
         }
         button("Restart").performClick()
         appears("Requests made: 1")
+        // The keyboard would cover the answer.
+        field("Reason").assertIsNotFocused()
     }
 
     @Test
@@ -182,7 +186,7 @@ class ExampleTest {
         appears("service.restart: succeeded (simulated)")
         compose.onNode(isDialog()).assertDoesNotExist()
         // The action cleared the field, which must not keep the old text.
-        field("Reason").assertTextContains("Why?", substring = true)
+        compose.onAllNodesWithText("Slow").assertCountEquals(0)
     }
 
     @Test
@@ -236,7 +240,7 @@ class ExampleTest {
         val current = mutableStateOf("memory-calculator" to false)
         compose.setContent {
             val (sample, dark) = current.value
-            key(sample, dark) { ExampleApp(sample, dark) }
+            key(sample, dark) { ExampleApp(remember { ExampleState(sample) }, dark) }
         }
         for (sample in listOf("memory-calculator", "what-if", "trend", "external-action", "unsupported")) {
             for (dark in listOf(false, true)) {
