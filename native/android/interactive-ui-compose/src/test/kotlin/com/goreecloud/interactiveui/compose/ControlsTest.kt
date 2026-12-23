@@ -23,6 +23,16 @@ class ControlsTest {
     }
 
     @Test
+    fun progressAmountsAreShortAndNeverRoundUp() {
+        assertEquals(223.4, shorten(223.4375, 100.0), 0.0)
+        assertEquals(99.9, shorten(99.96, 100.0), 0.0)
+        assertEquals(16.4, shorten(16.4, 100.0), 0.0)
+        assertEquals(12.0, shorten(12.0, 100.0), 0.0)
+        // A small range needs all of its decimals.
+        assertEquals(0.4375, shorten(0.4375, 1.0), 0.0)
+    }
+
+    @Test
     fun sliderPositionsKeepToTheirSteps() {
         assertEquals(512.0, snap(500.0, 64.0, 2048.0, 64.0), 0.0)
         assertEquals(0.3, snap(0.31, 0.0, 1.0, 0.1), 0.0)

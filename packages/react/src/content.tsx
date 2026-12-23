@@ -90,13 +90,21 @@ export function Metric({ node }: Props): ReactElement {
   );
 }
 
+/**
+ * A bar is approximate, so its amount needs few decimals. Rounds down, because
+ * 99.96 of 100 is not complete.
+ */
+function shorten(value: number, max: number): number {
+  return max < 10 || Math.abs(value) > 1e12 ? value : Math.floor(value * 10 + 1e-6) / 10;
+}
+
 export function Progress({ node }: Props): ReactElement {
   const context = useRender();
   const { value, max } = node.props;
   const label = show(node, "label", context);
   const usable = typeof value === "number" && typeof max === "number" && max > 0;
   const amount = usable
-    ? context.messages.progress(format(value, context), format(max, context))
+    ? context.messages.progress(format(shorten(value, max), context), format(max, context))
     : show(node, typeof value === "number" ? "max" : "value", context);
   const tone = toneOf(node);
   return (

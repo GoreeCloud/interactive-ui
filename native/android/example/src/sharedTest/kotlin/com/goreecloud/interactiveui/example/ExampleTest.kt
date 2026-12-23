@@ -36,6 +36,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -136,6 +137,11 @@ class ExampleTest {
         button("Show details").performScrollTo().performClick()
         cell("Paid in")
         compose.onNodeWithText("5,400").assertExists()
+        // A small table still fills its frame, like everything above it.
+        val table = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.CollectionInfo))
+        val full = field("Monthly amount").fetchSemanticsNode().size.width
+        val missing = full - table.fetchSemanticsNode().size.width
+        assertTrue("$missing pixels are empty", missing <= 8)
     }
 
     @Test
