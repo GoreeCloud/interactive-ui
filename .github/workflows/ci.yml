@@ -187,6 +187,7 @@ jobs:
           :interactive-ui:testDebugUnitTest :interactive-ui:lintDebug
           :interactive-ui-compose:testDebugUnitTest :interactive-ui-compose:lintDebug
           :example:testDebugUnitTest :example:lintDebug :example:assembleDebug
+          :interactive-ui:assembleDebugAndroidTest :example:assembleDebugAndroidTest
       - name: Check the installable app
         run: |
           apk=native/android/example/build/outputs/apk/debug/example-debug.apk
@@ -208,6 +209,8 @@ jobs:
             native/android/example/build/shots/
             native/android/example/build/outputs/apk/debug/example-debug.apk
             native/android/*/build/reports/
+            ${{ runner.temp }}/device.log
+            ${{ runner.temp }}/emulator.log
           retention-days: 7
 
   # One stable name for branch protection to require.
