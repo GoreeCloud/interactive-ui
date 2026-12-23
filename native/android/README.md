@@ -1,6 +1,6 @@
 # InteractiveUI for Android
 
-Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-23T18:46:31+00:00.
+Internal document revision: rev.3. External document version: 0.3.0. Last edited: 2026-12-23T19:45:01+00:00.
 
 Draws InteractiveUI interfaces with Jetpack Compose on Android 8.0 and later. Not published yet; build it from this repository.
 
@@ -33,6 +33,8 @@ Create one `InteractiveUi` for the app and call `open()` for each interface. `pu
 | `colors` | Colors for the success, warning and danger marks, which always have a symbol too |
 | `text` | Translate the text the renderer adds |
 | `components` | Replace or add how a component is drawn |
+
+The core is built for 64-bit phones, so set `ndk { abiFilters += listOf("arm64-v8a", "x86_64") }` in your app. Otherwise a 32-bit phone may install it and then crash.
 
 An interface takes the height it needs. Put it in your own scrolling container, and keep `ConfirmationDialog` outside anything an interface can draw.
 

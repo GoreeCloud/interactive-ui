@@ -193,7 +193,10 @@ jobs:
           apk=native/android/example/build/outputs/apk/debug/example-debug.apk
           tools="$ANDROID_HOME/build-tools/36.0.0"
           "$tools/zipalign" -c -P 16 4 "$apk"
-          unzip -l "$apk" | grep libinteractiveui.so
+          # Every processor type in the app must have the core.
+          types() { unzip -Z1 "$apk" "$1" | cut -d/ -f2 | sort -u | xargs; }
+          test "$(types 'lib/*/*.so')" = "arm64-v8a x86_64"
+          test "$(types 'lib/*/libinteractiveui.so')" = "arm64-v8a x86_64"
           permissions=$("$tools/aapt" dump permissions "$apk" | grep "uses-permission" | grep -v DYNAMIC_RECEIVER_NOT_EXPORTED || true)
           test -z "$permissions" || { echo "::error::Unexpected permission: $permissions"; exit 1; }
       - name: Test on an Android emulator with 16 KiB memory pages

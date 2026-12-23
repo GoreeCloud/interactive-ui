@@ -36,6 +36,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.goreecloud.interactiveui.ViewNode
+import kotlin.math.abs
+import kotlin.math.floor
 
 internal val Gap = 16.dp
 
@@ -202,13 +204,20 @@ private fun InterfaceScope.Metric(node: ViewNode) {
     }
 }
 
+/**
+ * A bar is approximate, so its amount needs few decimals. Rounds down, because
+ * 99.96 of 100 is not complete.
+ */
+internal fun shorten(value: Double, max: Double): Double =
+    if (max < 10 || abs(value) > 1e12) value else floor(value * 10 + 1e-6) / 10
+
 @Composable
 private fun InterfaceScope.Progress(node: ViewNode) {
     val value = (node.props["value"] as? Number)?.toDouble()
     val max = (node.props["max"] as? Number)?.toDouble()
     val usable = value != null && max != null && max > 0
     val amount = when {
-        usable -> text.progress(format(value), format(max))
+        usable -> text.progress(format(shorten(value, max)), format(max))
         value == null -> show(node, "value")
         else -> show(node, "max")
     }

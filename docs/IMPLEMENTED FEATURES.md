@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T18:45:38+00:00.
+Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-23T19:45:01+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -25,7 +25,7 @@ Everything here is in source and covered by automated tests. Nothing is released
 
 ## Supported platforms
 
-Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The web packages are tested in Node, in Chromium, Firefox and WebKit on Linux, and in Chromium with a phone-sized screen. The Android library and example are tested on the build computer and on an Android 16 emulator with 16 KiB memory pages. They include code for Arm64 and x86-64. No real phone or tablet and no Safari on Apple hardware has been tested.
+Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The web packages are tested in Node, in Chromium, Firefox and WebKit on Linux, and in Chromium with a phone-sized screen. The Android library and example are tested on the build computer and on an Android 16 emulator with 16 KiB memory pages. They include code for Arm64 and x86-64. The founder opened the example on a real phone on 2026-12-23: six samples were drawn, a slider worked and the results were right. Confirming an action, TalkBack, tablets and Safari on Apple hardware have not been tested on real devices.
 
 ## Limitations
 
@@ -33,6 +33,8 @@ Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with t
 - The WebAssembly file is about 430 KiB before compression.
 - Custom components can be drawn in React and Compose, but their contracts can only be registered from Rust.
 - On Android, what a user entered is lost when the system ends the app, unless the host saves it.
+- `format` gives plain digits, so 5900.74 can stand beside 5,900.74 on one screen.
+- The Android library is built for 64-bit phones only. An app that uses it should limit itself to those types.
 - Request history is kept in memory only.
 - `step` is advice to the host; values between steps are accepted.
 - Decimal numbers use ordinary binary floating point, so amounts of money can round differently from decimal arithmetic.

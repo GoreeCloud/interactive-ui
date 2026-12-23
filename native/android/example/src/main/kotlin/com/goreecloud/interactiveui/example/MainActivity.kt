@@ -74,8 +74,10 @@ private val SAMPLES = mapOf(
     "trend" to "Balance over time",
     "external-action" to "Service controls",
     "unsupported" to "Flawed interface",
-    "language" to "Language test",
 )
+
+/** The only sample that asks for something outside itself. */
+private const val WITH_ACTIONS = "external-action"
 
 /** An ordinary app that shows interfaces without AI, an account or a server. */
 @Composable
@@ -118,8 +120,10 @@ fun ExampleApp(initial: String = "memory-calculator", dark: Boolean = isSystemIn
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { streams++ }) { Text("Stream it") }
-                        TextButton(onClick = { allowed = !allowed }) {
-                            Text(if (allowed) "Forbid restarts" else "Allow restarts")
+                        if (sample == WITH_ACTIONS) {
+                            TextButton(onClick = { allowed = !allowed }) {
+                                Text(if (allowed) "Forbid restarts" else "Allow restarts")
+                            }
                         }
                     }
                     HorizontalDivider()
@@ -199,10 +203,12 @@ private fun Sample(iui: InteractiveUi, name: String, stream: Boolean, allowed: B
         },
         colors = GoreeCloudTheme.colors.run { InterfaceColors(positive, warning, negative) },
     )
-    HorizontalDivider()
-    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-        if (log.isEmpty()) Text("No actions requested yet.", style = MaterialTheme.typography.bodyMedium)
-        for (entry in log) Text(entry, style = MaterialTheme.typography.bodyMedium)
+    if (name == WITH_ACTIONS) {
+        HorizontalDivider()
+        Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+            if (log.isEmpty()) Text("No actions requested yet.", style = MaterialTheme.typography.bodyMedium)
+            for (entry in log) Text(entry, style = MaterialTheme.typography.bodyMedium)
+        }
     }
     ConfirmationDialog(confirmation)
 }

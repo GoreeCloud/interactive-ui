@@ -102,6 +102,8 @@ private fun InterfaceScope.DataTable(columns: List<Any?>, rows: List<List<Any?>>
                 .clip(shape)
                 .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 .shadeHiddenSides(scroll, MaterialTheme.colorScheme.onSurface),
+            // Otherwise a small table would stop before the end of its frame.
+            propagateMinConstraints = true,
         ) {
             Grid(
                 width,

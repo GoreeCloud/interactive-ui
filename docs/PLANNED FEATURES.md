@@ -1,6 +1,6 @@
 # Planned features
 
-Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T18:45:38+00:00.
+Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-23T19:45:01+00:00.
 
 None of these exist yet. Order and gates are in the [roadmap](ROADMAP.md).
 
@@ -11,7 +11,7 @@ None of these exist yet. Order and gates are in the [roadmap](ROADMAP.md).
 | Next | GoreeCloud AI integration | Text and interface stream together; denied, declined and revoked actions are shown correctly |
 | Next | Saving and restoring what a user entered | An Android app shows the same values after the system ends and restarts it |
 | Next | Changing a delivered interface | Atomic, revision-checked changes keep unrelated state |
-| Then | Repeated components, dates, decimals and localization | Specified, bounded and identical on every platform |
+| Then | Repeated components, dates, decimals and localization, including separators in formatted numbers | Specified, bounded and identical on every platform |
 | Then | Live data with source and freshness labels | Stale and disconnected states are visible; data is limited to what was consented to |
 | Then | Saved tools, export and import | Files contain no grants or credentials; loss is reported |
 | Then | Studio, playground and developer documentation | An independent application integrates without help |

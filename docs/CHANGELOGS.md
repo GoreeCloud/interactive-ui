@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-23T18:46:31+00:00.
+Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T19:45:01+00:00.
 
 Nothing has been released.
 
@@ -25,6 +25,9 @@ Nothing has been released.
 
 - A button whose action never arrives becomes readable text instead of making the whole streamed interface unusable.
 - The bridge can hold several separate sets of interfaces, and turns an internal failure into an error on native platforms.
+- On Android, a small table fills its frame, and the example refuses 32-bit phones, where it would have crashed.
+- Progress amounts have at most one decimal and never round up to complete, on Android and the web.
+- The Android example shows its restart button and action log only where they apply.
 - A missing value reports its original cause, such as division by zero.
 - Rendered inputs report the type of value they accept, and charts have the role `figure`.
 
