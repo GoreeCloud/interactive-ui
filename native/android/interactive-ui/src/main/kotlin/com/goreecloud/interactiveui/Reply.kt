@@ -76,7 +76,7 @@ public class Reply internal constructor(
                     )
                     last is ReplyPart.Interactive -> {
                         val source = piece.optString("source")
-                        waiting += if (piece.has("source")) ({ last.ui.push(source) }) else ({ last.ui.end() })
+                        waiting.add { if (piece.has("source")) last.ui.push(source) else last.ui.end() }
                     }
                 }
             }
