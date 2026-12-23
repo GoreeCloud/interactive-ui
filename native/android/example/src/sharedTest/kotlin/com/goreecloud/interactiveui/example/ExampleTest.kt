@@ -139,8 +139,8 @@ class ExampleTest {
         compose.onNodeWithText("5,400").assertExists()
         // A small table still fills its frame, like everything above it.
         val table = compose.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.CollectionInfo))
-        val slider = compose.onNodeWithContentDescription("Yearly return")
-        val missing = slider.fetchSemanticsNode().size.width - table.fetchSemanticsNode().size.width
+        val full = field("Monthly amount").fetchSemanticsNode().size.width
+        val missing = full - table.fetchSemanticsNode().size.width
         assertTrue("$missing pixels are empty", missing <= 8)
     }
 

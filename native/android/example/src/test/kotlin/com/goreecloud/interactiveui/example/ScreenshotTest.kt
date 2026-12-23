@@ -37,6 +37,11 @@ class ScreenshotTest(private val sample: String, private val dark: Boolean, priv
         compose.setContent { ExampleApp(sample, dark) }
         compose.waitForIdle()
         save(sample, compose.onRoot().captureToImage().asAndroidBitmap())
+        if (sample == "what-if") {
+            compose.onNode(hasText("Show details") and hasClickAction()).performClick()
+            compose.waitForIdle()
+            save("details", compose.onRoot().captureToImage().asAndroidBitmap())
+        }
         if (sample == "external-action") {
             compose.onNode(hasText("Reason") and hasSetTextAction()).performTextInput("Uploads are stuck")
             compose.onNode(hasText("Restart") and hasClickAction()).performClick()
