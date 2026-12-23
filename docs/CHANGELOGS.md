@@ -29,6 +29,7 @@ Nothing has been released.
 - Progress amounts have at most one decimal and never round up to complete, on Android and the web.
 - The Android example shows its restart button and action log only where they apply.
 - On Android, pressing a button puts the on-screen keyboard away, which used to cover the result.
+- On Android, the success, warning and danger marks grow with large text.
 - The Android example keeps what was entered when the phone is turned or changes to dark mode.
 - A missing value reports its original cause, such as division by zero.
 - Rendered inputs report the type of value they accept, and charts have the role `figure`.

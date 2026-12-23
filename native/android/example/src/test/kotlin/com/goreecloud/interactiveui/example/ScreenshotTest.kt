@@ -35,6 +35,7 @@ class ScreenshotTest(private val sample: String, private val dark: Boolean, priv
     @Test
     fun picture() {
         if (size == "tablet") RuntimeEnvironment.setQualifiers("w840dp-h1600dp-mdpi")
+        if (size == "largetext") RuntimeEnvironment.setFontScale(2f)
         compose.setContent { ExampleApp(remember { ExampleState(sample) }, dark) }
         compose.waitForIdle()
         save(sample, compose.onRoot().captureToImage().asAndroidBitmap())
@@ -56,7 +57,7 @@ class ScreenshotTest(private val sample: String, private val dark: Boolean, priv
         @Parameters(name = "{0}, dark {1}, {2}")
         fun cases(): List<Array<Any>> =
             listOf("memory-calculator", "what-if", "trend", "external-action", "unsupported").flatMap { sample ->
-                listOf(false, true).flatMap { dark -> listOf("phone", "tablet").map { arrayOf(sample, dark, it) } }
+                listOf(false, true).flatMap { dark -> listOf("phone", "tablet", "largetext").map { arrayOf(sample, dark, it) } }
             }
     }
 }
