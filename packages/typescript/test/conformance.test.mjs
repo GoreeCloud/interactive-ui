@@ -43,3 +43,28 @@ for (const name of list("invalid/")) {
     assert.equal(`// expect: ${code} ${line}:${column}`, source.split("\n")[0]);
   });
 }
+
+const summary = (reply) =>
+  reply.parts().map((part) => {
+    if (part.kind === "text") {
+      return { text: part.text };
+    }
+    const { name, status, warnings, error } = part.ui.snapshot();
+    return { interface: { name, status, warnings, error, text: part.ui.text() } };
+  });
+const replies = readdirSync(new URL("replies/", root)).filter((f) => f.endsWith(".md"));
+assert.ok(replies.length >= 10);
+for (const file of replies) {
+  test(`replies/${file}`, () => {
+    const expected = JSON.parse(read(`replies/${file.replace(".md", ".json")}`));
+    const source = read(`replies/${file}`);
+    for (const size of [1, 7, source.length]) {
+      const reply = iui.readReply();
+      for (let i = 0; i < source.length; i += size) {
+        reply.push(source.slice(i, i + size));
+      }
+      reply.end();
+      assert.deepEqual(summary(reply), expected);
+    }
+  });
+}

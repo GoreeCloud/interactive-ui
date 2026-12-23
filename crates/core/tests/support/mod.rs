@@ -19,6 +19,7 @@ impl Random {
 }
 
 /// Every source fixture, valid and invalid.
+#[allow(dead_code)] // Not every test file needs it.
 pub fn sources() -> Vec<(String, String)> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../conformance");
     let mut files = Vec::new();

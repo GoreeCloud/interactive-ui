@@ -1,0 +1,14 @@
+[
+  {
+    "text": "Sure! Pick your answers and then check them.\n\n"
+  },
+  {
+    "interface": {
+      "name": "PlanetQuiz",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "# Planet quiz\nWhich planet is the largest?: Earth (options: Earth, Jupiter, Saturn)\nWhich is closest to the Sun?: Venus (options: Venus, Mars, Mercury)\n[Check my answers]\n"
+    }
+  }
+]

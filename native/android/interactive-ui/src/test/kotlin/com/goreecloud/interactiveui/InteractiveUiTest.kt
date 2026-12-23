@@ -237,4 +237,44 @@ class InteractiveUiTest {
             assertEquals(Execution.Succeeded(true), result.receipt.result)
         }
     }
+
+    @Test
+    fun aReplyShowsTextAtOnceAndKeepsItsInterfaces() {
+        val reply = iui.readReply()
+        var told = 0
+        reply.subscribe { told++ }
+        reply.push("Try 😀".dropLast(1))
+        assertEquals(listOf(ReplyPart.Text("Try ")), reply.parts)
+        reply.push("😀".takeLast(1) + "\n```iui\ninterface A version \"1\" { state { n: integer = 1 } view { ")
+        assertEquals(ReplyPart.Text("Try 😀\n"), reply.parts[0])
+        val ui = (reply.parts[1] as ReplyPart.Interactive).ui
+        assertEquals(Status.Loading, ui.status)
+        val before = told
+        reply.push("Slider(\"N\", id: \"n\", bind: n, min: 0, max: 9) } }\n")
+        assertEquals("the interface reports its own changes", before, told)
+        reply.push("```\nDone")
+        assertEquals(Status.Ready, ui.status)
+        ui.input("n", 5L)
+        assertEquals(5L, ui.snapshot().view.single().value)
+        reply.end()
+        assertEquals(ReplyPart.Text("Done"), reply.parts[2])
+        reply.close()
+        reply.push("ignored")
+        assertEquals(3, reply.parts.size)
+        assertEquals(5L, ui.snapshot().view.single().value)
+    }
+
+    @Test
+    fun theGuideFollowsTheHost() {
+        val action = ActionDefinition(
+            "svc.run",
+            "Run it",
+            Effect.Write,
+            mapOf("count" to ParamDefinition(ValueType.Integer)),
+        )
+        val guide = iui.guide(listOf("Text", "Button"), listOf(action))
+        assertTrue("`request(\"svc.run\", count: integer)`: Run it" in guide)
+        assertTrue("- `Text(text)`" in guide && "- `Slider(" !in guide)
+        assertTrue("- `Slider(" in iui.guide() && "None are available" in iui.guide())
+    }
 }

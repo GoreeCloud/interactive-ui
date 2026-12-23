@@ -191,3 +191,52 @@ test("loading reports a missing file", async () => {
   await assert.rejects(load(new Response("", { status: 404 })), /404/);
   assert.ok((await load(new Response(bytes))).components.length >= 20);
 });
+
+test("a reply shows text at once and keeps its interfaces", async () => {
+  const reply = iui.readReply();
+  let told = 0;
+  reply.subscribe(() => told++);
+  const [first, second] = "\u{1f600}";
+  reply.push(`Try ${"\u{1f600}"[0]}`);
+  assert.deepEqual(reply.parts(), [{ kind: "text", text: "Try " }]);
+  assert.equal(second, undefined);
+  assert.ok(first);
+  reply.push(`${"\u{1f600}"[1]}\n\`\`\`iui\ninterface A version "1" { state { n: integer = 1 } view { `);
+  assert.deepEqual(reply.parts()[0], { kind: "text", text: "Try \u{1f600}\n" });
+  const { ui } = reply.parts()[1];
+  assert.equal(ui.status, "loading");
+  const before = told;
+  reply.push('Slider("N", id: "n", bind: n, min: 0, max: 9) } }\n');
+  assert.equal(told, before, "the interface reports its own changes");
+  reply.push("```\nDone");
+  assert.equal(ui.status, "ready");
+  ui.input("n", 5);
+  reply.end();
+  assert.deepEqual(reply.parts()[2], { kind: "text", text: "Done" });
+  reply.close();
+  reply.push("ignored");
+  assert.equal(reply.parts().length, 3);
+  assert.equal(ui.snapshot().view[0].value, 5);
+
+  const streamed = iui.readReply();
+  await streamed.consume(
+    (async function* () {
+      yield "a\ud800b";
+    })(),
+  );
+  assert.deepEqual(streamed.parts(), [{ kind: "text", text: "a\ufffdb" }]);
+});
+
+test("the guide follows the host", () => {
+  const action = {
+    name: "svc.run",
+    description: "Run it",
+    effect: "write",
+    params: { count: { type: "integer" } },
+  };
+  const guide = iui.guide({ components: ["Text", "Button"], actions: [action] });
+  assert.match(guide, /`request\("svc.run", count: integer\)`: Run it/);
+  assert.ok(guide.includes("- `Text(text)`") && !guide.includes("- `Slider("));
+  assert.ok(iui.guide().includes("- `Slider(") && iui.guide().includes("None are available"));
+  assert.throws(() => iui.guide({ components: ["Nope"] }), { code: "invalid-command" });
+});

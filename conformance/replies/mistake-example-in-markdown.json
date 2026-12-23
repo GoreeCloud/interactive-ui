@@ -1,0 +1,5 @@
+[
+  {
+    "text": "To write one yourself, start like this:\n\n````markdown\n```iui\ninterface Hello version \"1.0\" { view { Text(\"Hi\") } }\n```\n````\n\nThat block only shows the source. It is not an interface.\n"
+  }
+]

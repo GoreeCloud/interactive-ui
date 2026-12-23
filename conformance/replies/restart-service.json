@@ -1,0 +1,17 @@
+[
+  {
+    "text": "The photo service has not answered for ten minutes. You can ask for a restart here:\n\n"
+  },
+  {
+    "interface": {
+      "name": "RestartPhotos",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "Reason: Not answering\n[Ask for a restart]\n"
+    }
+  },
+  {
+    "text": "\nYou will be asked to confirm it first.\n"
+  }
+]

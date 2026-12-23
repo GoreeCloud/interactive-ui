@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T21:13:52+00:00.
+Internal document revision: rev.6. External document version: 0.5.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -15,13 +15,15 @@ Everything here is in source and covered by automated tests. Nothing is released
 | Action broker | Default-deny grants, confirmation, revocation, single use and receipts for external actions | `tests/broker.rs` |
 | Action Preview | Host-described preview kept separate from execution | `tests/broker.rs` |
 | Text fallback | Plain-text form of any interface | `conformance/valid/*.txt` |
+| Guide for models | Instructions generated from the components and actions a host allows, for any model's system prompt | `tests/guide.rs` |
+| Reading answers | Separates text from interfaces while an answer arrives, the same way on every platform | `conformance/replies/` |
 | TypeScript SDK | Runs the same core in browsers and Node; reproduces every shared fixture | `packages/typescript/test` |
 | React renderer | Draws all standard components; hosts can replace or add components, text and theme | `apps/example/test` |
 | GoreeCloud UI theme | Uses the published 1.1.0 classes and tokens, in light and dark | `apps/example/test` |
 | Host confirmation | Modal dialog outside the interface, for one request at a time | `apps/example/test` |
 | Kotlin library | Runs the same core on Android, from any thread; reproduces every shared fixture | `native/android/interactive-ui` |
 | Compose renderer | Draws all standard components in the host's Material 3 theme; hosts can replace or add components, text and colors | `native/android/example` |
-| `iui` command | Validate, compile, preview with simulated input, list components | `crates/cli/tests/cli.rs` |
+| `iui` command | Validate, compile, preview with simulated input, list components, print the guide, check a whole answer | `crates/cli/tests/cli.rs` |
 
 ## Supported platforms
 
@@ -30,7 +32,8 @@ Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with t
 ## Limitations
 
 - On the web, every sample passes automated accessibility checks and fits a 320-pixel screen, with and without GoreeCloud UI. On Android, every sample passes the automated checks of the Accessibility Test Framework. Nobody has tested either with a screen reader yet.
-- The WebAssembly file is about 430 KiB before compression.
+- The guide has not been tried with a range of models. The answers in `conformance/replies` were written by one assistant, Claude, that also worked on the code, so they show that the guide is sufficient, not how often other models follow it.
+- The WebAssembly file is about 490 KiB before compression.
 - Custom components can be drawn in React and Compose, but their contracts can only be registered from Rust.
 - On Android, what a user entered is lost when the system ends the app, unless the host saves it.
 - `format` gives plain digits, so 5900.74 can stand beside 5,900.74 on one screen.

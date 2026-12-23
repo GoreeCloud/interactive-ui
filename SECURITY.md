@@ -1,6 +1,6 @@
 # Security
 
-Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-22T18:45:38+00:00.
+Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 ## Report a problem
 
@@ -25,6 +25,7 @@ An interface document is untrusted, including when a trusted model wrote it, bec
 | Script injection in a web page | React draws every value as text; the example runs under a policy without inline script or style | `hostile text stays text`, any policy violation fails the browser tests |
 | Code or network use in the Android library | It asks for no permission; links are never opened; text is never treated as markup | CI refuses any permission in the example app |
 | An interface imitating the confirmation | The React and Android dialogs are host-owned, modal and outside the interface; Cancel has the focus | `an action runs only after confirming in the app's own dialog`, `anActionRunsOnlyAfterConfirming` |
+| Endless or many interfaces in one answer | At most 16 interfaces, each with its own limits; the rest stays text | `tests/reply.rs` |
 | Disguised text | Control and directional override characters refused in documents and input | `hidden-direction`, `control-character` fixtures |
 
 ## What the host must do
@@ -34,6 +35,7 @@ An interface document is untrusted, including when a trusted model wrote it, bec
 - Show confirmations outside the area an interface can draw in, and make that area recognizable. An interface can still contain misleading *words*.
 - Authenticate and authorize again in the service that performs an action. The broker is a gate in the host, not a replacement for server-side checks.
 - Give each instance a new identity. The broker's record is in memory and does not survive a restart.
+- The guide for a model is advice, not a control. Everything the model writes is checked the same way, whether it followed the guide or not.
 - Keep secrets out of state and out of the documents given to a model.
 
 ## Not yet covered

@@ -1,6 +1,6 @@
 # Planned features
 
-Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-23T19:45:01+00:00.
+Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 None of these exist yet. Order and gates are in the [roadmap](ROADMAP.md).
 
@@ -8,6 +8,7 @@ None of these exist yet. Order and gates are in the [roadmap](ROADMAP.md).
 | --- | --- | --- |
 | Next | Screen reader and real-device review of the React and Android renderers | Findings recorded and fixed on named devices |
 | Next | Component contracts registered from TypeScript and Kotlin | A host component is validated like a standard one |
+| Next | Guide measured with several models, including small local ones | Share of answers accepted at the first attempt, per model, from the same questions |
 | Next | GoreeCloud AI integration | Text and interface stream together; denied, declined and revoked actions are shown correctly |
 | Next | Saving and restoring what a user entered | An Android app shows the same values after the system ends and restarts it |
 | Next | Changing a delivered interface | Atomic, revision-checked changes keep unrelated state |

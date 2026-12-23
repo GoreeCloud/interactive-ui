@@ -1,0 +1,19 @@
+[
+  {
+    "text": "Let me build that for you.\n\n"
+  },
+  {
+    "interface": {
+      "name": "Savings",
+      "status": "failed",
+      "warnings": [],
+      "error": {
+        "code": "unexpected-end",
+        "message": "the interface ends too early",
+        "line": 6,
+        "column": 38
+      },
+      "text": "Per month: 200 (at least 0) (disabled)\nYears: 10 (1 to 40) (disabled)\n"
+    }
+  }
+]

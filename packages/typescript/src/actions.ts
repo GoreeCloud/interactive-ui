@@ -9,6 +9,7 @@ import type {
   Receipt,
   Value,
 } from "./types.js";
+import { wire } from "./wire.js";
 
 export type ExecutionResult =
   | { readonly result: "succeeded"; readonly value: Value }
@@ -45,8 +46,7 @@ export class Broker {
   }
 
   register(action: ActionDefinition): void {
-    const params = Object.entries(action.params ?? {}).map(([name, p]) => ({ name, ...p }));
-    this.#call("register", { ...action, params });
+    this.#call("register", wire(action));
   }
 
   /** Replaces any grant for the same instance and action. */

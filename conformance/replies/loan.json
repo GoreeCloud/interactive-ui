@@ -1,0 +1,17 @@
+[
+  {
+    "text": "A loan's monthly payment depends on the amount, the yearly rate and how long you take to repay it. Try your own numbers:\n\n"
+  },
+  {
+    "interface": {
+      "name": "LoanPayment",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "# Loan payment\nAmount: 15000 USD (100 to 1000000)\nYearly rate: 6.5 % (0 to 25)\nYears: 5 (1 to 30)\nMonthly payment: 293.49 USD\nTotal interest: 2609.53 USD\nWhat you repay (chart)\n  Borrowed: 15000 USD\n  Interest: 2609.53 USD\n"
+    }
+  },
+  {
+    "text": "\nThis assumes a fixed rate and equal monthly payments. Fees and insurance are not included.\n"
+  }
+]

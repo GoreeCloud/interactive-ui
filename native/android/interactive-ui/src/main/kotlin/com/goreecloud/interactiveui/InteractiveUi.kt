@@ -56,6 +56,19 @@ public class InteractiveUi : AutoCloseable {
     public fun restore(document: String, options: OpenOptions = OpenOptions()): Interface =
         Interface(bridge, options, document)
 
+    /**
+     * Instructions that teach a language model to write interfaces, for its
+     * system message. Name the [components] you can draw, or null for all
+     * standard ones, and the [actions] you will really grant. Without actions,
+     * the model is told that there are none.
+     */
+    public fun guide(components: List<String>? = null, actions: List<ActionDefinition> = emptyList()): String =
+        bridge.call("guide", "components" to components, "actions" to actions.map { it.wire() }) as String
+
+    /** Separate a model's reply into text and interfaces while it arrives. */
+    public fun readReply(revision: Long = 1, components: List<String>? = null): Reply =
+        Reply(bridge, revision, components)
+
     public fun createBroker(): Broker = Broker(bridge)
 
     /** Release everything opened through this object. */

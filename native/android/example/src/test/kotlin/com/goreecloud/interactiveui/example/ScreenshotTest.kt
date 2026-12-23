@@ -56,7 +56,7 @@ class ScreenshotTest(private val sample: String, private val dark: Boolean, priv
         @JvmStatic
         @Parameters(name = "{0}, dark {1}, {2}")
         fun cases(): List<Array<Any>> =
-            listOf("memory-calculator", "what-if", "trend", "external-action", "unsupported").flatMap { sample ->
+            listOf("memory-calculator", "what-if", "trend", "external-action", "unsupported", "loan").flatMap { sample ->
                 listOf(false, true).flatMap { dark -> listOf("phone", "tablet", "largetext").map { arrayOf(sample, dark, it) } }
             }
     }

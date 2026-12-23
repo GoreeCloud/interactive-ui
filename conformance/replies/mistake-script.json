@@ -1,0 +1,19 @@
+[
+  {
+    "interface": {
+      "name": "Counter",
+      "status": "failed",
+      "warnings": [],
+      "error": {
+        "code": "syntax",
+        "message": "expected state, computed, view or action, not `let`",
+        "line": 2,
+        "column": 3
+      },
+      "text": ""
+    }
+  },
+  {
+    "text": "\nClick the button to count.\n"
+  }
+]

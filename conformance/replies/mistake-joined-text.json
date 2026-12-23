@@ -1,0 +1,18 @@
+[
+  {
+    "interface": {
+      "name": "Greeting",
+      "status": "ready",
+      "warnings": [
+        {
+          "code": "type-mismatch",
+          "message": "`+` adds numbers; use concat(...) to join text",
+          "line": 5,
+          "column": 5
+        }
+      ],
+      "error": null,
+      "text": "Your name: Sam\n[Text is not available here]\nLetters: 3\n"
+    }
+  }
+]

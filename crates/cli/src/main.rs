@@ -2,8 +2,8 @@
 
 use interactive_ui_core::json::Json;
 use interactive_ui_core::{
-    to_text, Catalog, Compiler, Diagnostic, Document, Event, Instance, Limits, Node, Recovery,
-    RenderNode, Value, PROTOCOL_VERSION,
+    guide, to_text, Catalog, Compiler, Diagnostic, Document, Event, Instance, Limits, Node,
+    Recovery, RenderNode, ReplyPart, ReplyReader, Value, PROTOCOL_VERSION,
 };
 use std::io::{Read, Write};
 use std::process::ExitCode;
@@ -15,10 +15,14 @@ Usage:
   iui validate FILE [--lenient] [--json]
   iui compile FILE [--lenient] [--compact]
   iui preview FILE [--lenient] [--json] [--set NAME=VALUE | --press ID]...
+  iui reply FILE [--json]
+  iui guide
   iui components [--json]
   iui --version
 
 FILE is an .iui source file or canonical .json; use - for standard input.
+For `reply`, it is a model's whole answer, with interfaces in ```iui blocks.
+`guide` prints instructions that teach a model to write interfaces.
 
   --lenient    Replace components that fail their checks with readable text
   --set        Enter a value, as a user would, in the control bound to NAME
@@ -101,6 +105,8 @@ fn run(args: &[String]) -> Result<String, Failure> {
             })
         }
         "preview" => preview(&options),
+        "reply" => reply(&options),
+        "guide" => Ok(guide(&Catalog::standard(), &[])),
         other => Err(Failure::Usage(format!(
             "unknown command `{}`; run `iui help`",
             other.escape_debug()
@@ -144,6 +150,13 @@ fn parse_options(args: &[String]) -> Result<Options, Failure> {
     Ok(options)
 }
 
+fn file(options: &Options) -> Result<&str, Failure> {
+    options
+        .file
+        .as_deref()
+        .ok_or_else(|| Failure::Usage("a FILE is needed; run `iui help`".into()))
+}
+
 fn read_source(path: &str, limit: usize) -> Result<Vec<u8>, Failure> {
     let failed =
         |e: std::io::Error| Failure::Usage(format!("cannot read `{}`: {e}", path.escape_debug()));
@@ -163,10 +176,7 @@ fn read_source(path: &str, limit: usize) -> Result<Vec<u8>, Failure> {
 }
 
 fn load(options: &Options) -> Result<(Document, Vec<Diagnostic>), Failure> {
-    let path = options
-        .file
-        .as_deref()
-        .ok_or_else(|| Failure::Usage("a FILE is needed; run `iui help`".into()))?;
+    let path = file(options)?;
     let limits = Limits::default();
     let source = read_source(path, limits.source_bytes)?;
     let rejected = |d: Diagnostic| {
@@ -255,6 +265,84 @@ fn components(options: &Options) -> String {
         out += &format!("{}({}){body}\n", def.name, parts.join(", "));
     }
     out
+}
+
+/// Read a model's answer the way a host does and report on its interfaces.
+fn reply(options: &Options) -> Result<String, Failure> {
+    let (catalog, limits) = (Catalog::standard(), Limits::default());
+    let source = read_source(file(options)?, limits.source_bytes)?;
+    if source.len() > limits.source_bytes {
+        return Err(Failure::Usage("the reply is too long".into()));
+    }
+    let source = String::from_utf8(source)
+        .map_err(|_| Failure::Usage("the reply is not UTF-8 text".into()))?;
+    let mut reader = ReplyReader::new();
+    let mut parts = reader.push(&source);
+    parts.extend(reader.end());
+
+    let mut compiler = None;
+    let (mut found, mut out, mut all_valid) = (Vec::new(), String::new(), true);
+    for part in parts {
+        match part {
+            ReplyPart::Text(text) => {
+                out += &text;
+                found.push(Json::Obj(vec![("text".into(), Json::Str(text))]));
+            }
+            ReplyPart::Start => {
+                compiler = Some(Compiler::new(
+                    catalog.clone(),
+                    limits.clone(),
+                    Recovery::Substitute,
+                ));
+            }
+            ReplyPart::Source(text) => {
+                if let Some(compiler) = &mut compiler {
+                    let _ = compiler.push(&text);
+                }
+            }
+            ReplyPart::End => {
+                let Some(mut compiler) = compiler.take() else {
+                    continue;
+                };
+                let error = compiler.end().err();
+                let document = compiler.document().clone();
+                let name = document.name().to_owned();
+                let ui = Instance::new(document, catalog.clone(), limits.clone(), "reply", 1);
+                let shown = to_text(&ui.render());
+                let status = if error.is_some() { "failed" } else { "ready" };
+                all_valid &= error.is_none() && compiler.warnings().is_empty();
+                out += &format!("--- {name}: {status} ---\n{shown}");
+                for problem in compiler.warnings().iter().chain(&error) {
+                    out += &format!("! {problem}\n");
+                }
+                out += "---\n";
+                let warnings = compiler.warnings().iter().map(Diagnostic::to_json);
+                found.push(Json::Obj(vec![(
+                    "interface".into(),
+                    Json::Obj(vec![
+                        ("name".into(), Json::Str(name)),
+                        ("status".into(), Json::Str(status.into())),
+                        ("warnings".into(), Json::Arr(warnings.collect())),
+                        (
+                            "error".into(),
+                            error.as_ref().map_or(Json::Null, Diagnostic::to_json),
+                        ),
+                        ("text".into(), Json::Str(shown)),
+                    ]),
+                )]));
+            }
+        }
+    }
+    let report = if options.json {
+        Json::Arr(found).to_pretty()
+    } else {
+        out
+    };
+    if all_valid {
+        Ok(report)
+    } else {
+        Err(Failure::Report(report.trim_end().to_owned()))
+    }
 }
 
 fn bound_node<'a>(nodes: &'a [RenderNode], document: &'a Document, name: &str) -> Option<&'a str> {

@@ -1,6 +1,6 @@
 # InteractiveUI language 0.1
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T11:49:03+00:00.
+Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 **Status: draft, implemented by `interactive-ui-core` 0.1.0-alpha.1.**
 
@@ -94,3 +94,19 @@ action order {
 ```
 
 `request` asks the host to consider an external action. It never performs one, and the interface cannot learn whether it was allowed. See [section 6 of the protocol](protocol-0.1.md#6-external-actions).
+
+## In a model's answer
+
+An answer is ordinary Markdown. An interface stands in it as a fenced code block whose first word is `iui`:
+
+````text
+Here is a calculator:
+
+```iui
+interface ...
+```
+
+It assumes a fixed rate.
+````
+
+Fences follow CommonMark: three or more backticks or tildes, indented by at most three spaces, closed by a fence of the same kind that is at least as long. Every other code block is text, including one that shows an `iui` block as an example. A block still open when the answer ends is an unfinished interface. An answer can hold 16 interfaces; further blocks stay text. Each interface is separate and has its own state.

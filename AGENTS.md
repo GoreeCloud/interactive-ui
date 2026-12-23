@@ -14,6 +14,7 @@ Scope: entire repository.
 - Every new input needs a limit, and every new recursion a bound.
 - The core has no third-party crates. Adding one needs a reviewed reason, license and pinned version, plus updates to `docs/INTEGRATIONS.md` and the CI check.
 - Bindings call `crates/bridge`; do not add rules to them, including in Kotlin. A binding must reproduce the `conformance` fixtures.
+- `guide` is generated from the catalog. Describe new components and functions there, never in a separate prompt, and keep it short: every request to a model pays for it.
 - Renderers draw text as text, get appearance from a `Theme`, keep confirmation outside the interface, and never rely on color alone.
 - Set `PLAYWRIGHT_SKIP_BROWSER_GC=1` when installing browsers on a shared computer. Otherwise Playwright deletes browsers that other projects use.
 - Distinguish planned from verified behavior in all documentation.
@@ -36,7 +37,7 @@ node scripts/build-android.mjs
 
 `node test/shots.mjs OUT` in `apps/example` saves screenshots. The Android tests save theirs in `native/android/example/build/shots`. Look at them after any change to how things are drawn.
 
-After an intended change to output, run `IUI_BLESS=1 cargo test -p interactive-ui-core --test conformance` and review every changed fixture. A change to an existing fixture is a protocol change: update the specification with it.
+After an intended change to output, run `IUI_BLESS=1 cargo test -p interactive-ui-core --test conformance` and `IUI_BLESS=1 cargo test -p interactive-ui-cli --test replies`, and review every changed fixture. A change to an existing fixture is a protocol change: update the specification with it.
 
 ## Done means
 

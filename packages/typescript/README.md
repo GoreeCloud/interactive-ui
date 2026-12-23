@@ -1,6 +1,6 @@
 # InteractiveUI for TypeScript
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T12:27:32+00:00.
+Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 Runs InteractiveUI interfaces in browsers and Node. Not published yet; build it from this repository.
 
@@ -23,6 +23,19 @@ ui.close();
 ```
 
 A rejected interface does not throw. `ui.status` becomes `failed`, `snapshot().error` says why, and what was accepted before still shows. Refused input throws an `InteractiveUIError` with a stable `code`.
+
+## With an AI model
+
+`guide` gives the instructions for the model, and `readReply` separates its answer into text and interfaces while it arrives:
+
+```ts
+const system = iui.guide({ actions: [restart] }); // leave actions out if you allow none
+const reply = iui.readReply();
+reply.subscribe(() => draw(reply.parts()));       // text as Markdown, `ui` with your renderer
+await reply.consume(askModel({ system, question }));
+```
+
+Any model and provider will do. This package never contacts one.
 
 ## Actions outside the interface
 

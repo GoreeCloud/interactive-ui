@@ -1,6 +1,8 @@
 package com.goreecloud.interactiveui
 
 import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,6 +28,45 @@ class DeviceConformanceTest {
             // Also exercises Android's own JSON classes.
             assertEquals(name, ui.snapshot().view, iui.restore(ui.document()).snapshot().view)
         }
+    }
+
+    @Test
+    fun repliesGiveTheExpectedParts() {
+        val names = assets.list("replies")!!.filter { it.endsWith(".md") }
+        assertTrue(names.size >= 10)
+        for (name in names) {
+            val reply = iui.readReply()
+            read("replies/$name").chunked(5).forEach(reply::push)
+            reply.end()
+            assertEquals(name, ordered(JSONArray(read("replies/$name".replace(".md", ".json")))), ordered(summary(reply)))
+        }
+    }
+
+    /** The same summary that `iui reply --json` prints. */
+    private fun summary(reply: Reply) = JSONArray(
+        reply.parts.map { part ->
+            when (part) {
+                is ReplyPart.Text -> JSONObject().put("text", part.text)
+                is ReplyPart.Interactive -> {
+                    val shown = part.ui.snapshot()
+                    fun Diagnostic.json() =
+                        JSONObject().put("code", code).put("message", message).put("line", line).put("column", column)
+                    JSONObject().put(
+                        "interface",
+                        JSONObject().put("name", shown.name).put("status", shown.status.name.lowercase())
+                            .put("warnings", JSONArray(shown.warnings.map { it.json() }))
+                            .put("error", shown.error?.json() ?: JSONObject.NULL).put("text", part.ui.text()),
+                    )
+                }
+            }
+        },
+    )
+
+    /** JSON in one fixed order, because Android keeps none. */
+    private fun ordered(json: Any?): String = when (json) {
+        is JSONObject -> json.keys().asSequence().sorted().joinToString { "$it: ${ordered(json.get(it))}" }
+        is JSONArray -> List(json.length()) { ordered(json.get(it)) }.toString()
+        else -> json.toString()
     }
 
     @Test

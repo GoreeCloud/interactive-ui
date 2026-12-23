@@ -12,10 +12,14 @@
 import { Broker } from "./actions.js";
 import { Bridge } from "./bridge.js";
 import { Interface, type OpenOptions } from "./interface.js";
+import { Reply } from "./reply.js";
+import { wire } from "./wire.js";
+import type { ActionDefinition } from "./types.js";
 
 export * from "./actions.js";
 export { InteractiveUIError } from "./bridge.js";
 export { Interface, type OpenOptions } from "./interface.js";
+export { Reply, type ReplyPart } from "./reply.js";
 export type * from "./types.js";
 
 /** What a component accepts, for guiding a model or checking a renderer. */
@@ -31,6 +35,12 @@ export interface ComponentInfo {
   readonly binds: boolean;
   readonly action: boolean;
   readonly children: boolean;
+}
+
+export interface GuideOptions {
+  /** As in `OpenOptions`. All standard components by default. */
+  readonly components?: readonly string[];
+  readonly actions?: readonly ActionDefinition[];
 }
 
 /** A loaded copy of the runtime. */
@@ -59,6 +69,24 @@ export class InteractiveUI {
   /** Open canonical JSON. Throws `InteractiveUIError` if it is not valid. */
   restore(document: string, options: OpenOptions = {}): Interface {
     return new Interface(this.#bridge, options, document);
+  }
+
+  /**
+   * Instructions that teach a language model to write interfaces, for its
+   * system message. Name the components you can draw and the actions you will
+   * really grant. Without actions, the model is told that there are none.
+   */
+  guide(options: GuideOptions = {}): string {
+    return this.#bridge.call({
+      op: "guide",
+      components: options.components,
+      actions: options.actions?.map(wire),
+    });
+  }
+
+  /** Separate a model's reply into text and interfaces while it arrives. */
+  readReply(options: Omit<OpenOptions, "id"> = {}): Reply {
+    return new Reply(this.#bridge, options);
   }
 
   createBroker(): Broker {
