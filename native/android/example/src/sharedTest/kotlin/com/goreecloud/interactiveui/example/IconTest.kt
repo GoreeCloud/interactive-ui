@@ -21,7 +21,8 @@ class IconTest {
 
     @Test
     fun theAppShowsItsOwnIcon() {
-        val icon = context.packageManager.getApplicationIcon(context.packageName)
+        // The icon that the manifest names.
+        val icon = context.getDrawable(context.applicationInfo.icon)
         assertTrue("$icon", icon is AdaptiveIconDrawable)
         icon as AdaptiveIconDrawable
         if (Build.VERSION.SDK_INT >= 33) assertNotNull("themed icon", icon.monochrome)
