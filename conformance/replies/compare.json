@@ -1,0 +1,17 @@
+[
+  {
+    "text": "Here are two ways to think about it: cost, and how often you drive.\n\n"
+  },
+  {
+    "interface": {
+      "name": "CarOrTransit",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "# Commute for one month\nDays travelled: 20 (1 to 31)\nDistance one way: 12 km (0 to 500)\nFuel per km: 0.15 USD (0 to 5)\nParking per day: 6 USD (0 to 200)\nFare per ride: 2.75 USD (0 to 100)\nMonthly cost\n  Option | USD\n  Car | 192.00\n  Public transport | 110.00\nPublic transport saves 82.00 USD\n"
+    }
+  },
+  {
+    "text": "\nIt leaves out insurance, wear and repairs, which make a car more expensive than it looks here.\n"
+  }
+]

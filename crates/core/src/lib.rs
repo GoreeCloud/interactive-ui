@@ -34,9 +34,11 @@ mod compiler;
 mod diagnostic;
 mod document;
 mod expr;
+mod guide;
 pub mod json;
 mod lexer;
 mod limits;
+mod reply;
 mod runtime;
 mod text;
 mod value;
@@ -48,7 +50,9 @@ pub use document::{
     ActionDecl, ComputedDecl, Document, Node, StateDecl, Statement, PROTOCOL_VERSION,
 };
 pub use expr::{BinaryOp, EvalError, Expr, Function, UnaryOp};
+pub use guide::guide;
 pub use limits::Limits;
+pub use reply::{ReplyPart, ReplyReader};
 pub use runtime::{ActionRequest, Event, EventError, Instance, Outcome, RenderNode};
 pub use text::to_text;
 pub use value::{Type, Value};

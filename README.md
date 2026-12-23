@@ -2,7 +2,7 @@
 
 <img src="apps/example/src/icon.svg" width="96" alt="">
 
-Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T18:46:31+00:00.
+Internal document revision: rev.6. External document version: 0.5.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 Open-source, model-agnostic intelligent and generative UI infrastructure for AI agents, applications and services.
 
@@ -29,11 +29,13 @@ The command needs Rust 1.85 or later and nothing else.
 ```text
 cargo run --bin iui -- preview conformance/valid/memory-calculator.iui --set services=60
 cargo run --bin iui -- compile conformance/valid/memory-calculator.iui
+cargo run --bin iui -- guide
+cargo run --bin iui -- reply conformance/replies/loan.md
 cargo run --bin iui -- components
 cargo test --workspace
 ```
 
-`iui help` lists every command. The [core crate documentation](crates/core/src/lib.rs) shows how to embed the runtime in Rust.
+`iui guide` prints instructions for an AI model: about 1,000 tokens that go in its system prompt. `iui reply` checks what the model answered. `iui help` lists every command. The [core crate documentation](crates/core/src/lib.rs) shows how to embed the runtime in Rust.
 
 For the web, you also need Node 22 or later:
 
@@ -60,7 +62,7 @@ For Android, see [InteractiveUI for Android](native/android/README.md).
 | `apps/example` | Independent host app, also used for browser tests |
 | `native/android` | Kotlin library, Jetpack Compose renderer and example app |
 | `specification` | [Protocol](specification/protocol-0.1.md), [language](specification/language-0.1.md) and JSON Schema |
-| `conformance` | Shared fixtures any implementation can test against |
+| `conformance` | Shared fixtures any implementation can test against, including whole answers in `replies` |
 
 ## Documentation
 

@@ -225,6 +225,17 @@ class ExampleTest {
     }
 
     @Test
+    fun anAnswerHasTextAndAWorkingInterface() {
+        show("loan")
+        compose.onNodeWithText("Try your own numbers:", substring = true).assertExists()
+        compose.onNodeWithText("Fees and insurance are not included.", substring = true).assertExists()
+        compose.onAllNodesWithText("```", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("Monthly payment").assertTextContains("293.49")
+        slide("Years", 10f)
+        compose.onNodeWithText("Monthly payment").assertTextContains("170.32")
+    }
+
+    @Test
     fun flawedPartsAreReplacedAndTheRestWorks() {
         show("unsupported")
         compose.onNodeWithText("Hologram is not available here.").assertExists()
@@ -242,7 +253,7 @@ class ExampleTest {
             val (sample, dark) = current.value
             key(sample, dark) { ExampleApp(remember { ExampleState(sample) }, dark) }
         }
-        for (sample in listOf("memory-calculator", "what-if", "trend", "external-action", "unsupported")) {
+        for (sample in listOf("memory-calculator", "what-if", "trend", "external-action", "unsupported", "loan")) {
             for (dark in listOf(false, true)) {
                 current.value = sample to dark
                 compose.waitForIdle()

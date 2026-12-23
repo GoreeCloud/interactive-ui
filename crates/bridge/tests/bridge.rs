@@ -180,3 +180,33 @@ fn malformed_commands_are_refused() {
     }
     assert!(bridge.call(b"\xff").contains("invalid-command"));
 }
+
+#[test]
+fn a_reply_is_separated_and_a_guide_follows_the_host() {
+    let bridge = &mut Bridge::default();
+    assert_eq!(ok(bridge, r#"{"op":"reply.open"}"#).to_compact(), "1");
+    let push = |text: &str| format!(r#"{{"op":"reply.push","handle":1,"text":{}}}"#, quote(text));
+    assert_eq!(
+        ok(bridge, &push("Hi\n```iui\nA")).to_compact(),
+        r#"[{"text":"Hi\n"},{"start":true},{"source":"A"}]"#
+    );
+    assert_eq!(
+        ok(bridge, r#"{"op":"reply.end","handle":1}"#).to_compact(),
+        r#"[{"end":true}]"#
+    );
+    ok(bridge, r#"{"op":"reply.close","handle":1}"#);
+    assert_eq!(code(bridge, &push("x")), "invalid-command");
+
+    let guide = ok(
+        bridge,
+        r#"{"op":"guide","components":["Text","Button"],"actions":[{"name":"svc.run","description":"Run it",
+            "effect":"write","params":[{"name":"count","type":"integer"}]}]}"#,
+    );
+    let guide = guide.as_str().unwrap();
+    assert!(guide.contains(r#"`request("svc.run", count: integer)`: Run it"#));
+    assert!(guide.contains("- `Text(text)`") && !guide.contains("- `Slider("));
+    assert_eq!(
+        code(bridge, r#"{"op":"guide","components":["Nope"]}"#),
+        "invalid-command"
+    );
+}

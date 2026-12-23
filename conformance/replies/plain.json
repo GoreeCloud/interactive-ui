@@ -1,0 +1,5 @@
+[
+  {
+    "text": "Water boils at 100 °C at sea level, and at about 90 °C at 3,000 m, because the air pressure is lower there.\n\nIn code, that is roughly:\n\n```python\ndef boiling_point(height_m):\n    return 100 - height_m / 300\n```\n"
+  }
+]

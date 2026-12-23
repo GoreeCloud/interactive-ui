@@ -1,6 +1,6 @@
 # InteractiveUI for Android
 
-Internal document revision: rev.4. External document version: 0.4.0. Last edited: 2026-12-23T21:13:52+00:00.
+Internal document revision: rev.5. External document version: 0.5.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 Draws InteractiveUI interfaces with Jetpack Compose on Android 8.0 and later. Not published yet; build it from this repository.
 
@@ -28,6 +28,18 @@ fun Reply(ui: Interface, broker: Broker, execute: suspend (Permit) -> Any?) {
 Android builds a new screen when the phone is turned or changes to dark mode. Keep `InteractiveUi`, your interfaces and brokers in a `ViewModel`, as the example does, so that nobody loses their input.
 
 Create one `InteractiveUi` for the app and call `open()` for each interface. `push` text as it arrives, then call `end`. Every object can be used from any thread. `broker.grant` decides what an interface may ask for; without a grant, everything outside the interface is denied.
+
+`InteractiveUi.guide()` gives instructions for an AI model's system prompt. `readReply()` separates its answer while it arrives:
+
+```kotlin
+val reply = iui.readReply()
+tokens.collect(reply::push)
+reply.end()
+for (part in reply.parts) when (part) {
+    is ReplyPart.Text -> Markdown(part.text)        // your own
+    is ReplyPart.Interactive -> InterfaceView(part.ui)
+}
+```
 
 | Parameter of `InterfaceView` | Purpose |
 | --- | --- |

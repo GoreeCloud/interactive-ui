@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.6. External document version: 0.5.0. Last edited: 2026-12-23T21:13:52+00:00.
+Internal document revision: rev.7. External document version: 0.6.0. Last edited: 2026-12-23T22:11:41+00:00.
 
 Nothing has been released.
 
@@ -16,6 +16,8 @@ Nothing has been released.
 - `@goreecloud/interactive-ui-react`: renderer for all standard components, confirmation dialog and GoreeCloud UI 1.1 theme.
 - An independent example app with browser and accessibility tests.
 - InteractiveUI for Android: Kotlin library over the same core, Jetpack Compose renderer, confirmation dialog and an example app with the GoreeCloud UI theme.
+- A guide that teaches a model to write interfaces, and a reader that separates text from interfaces while an answer arrives; in Rust, TypeScript, Kotlin and the `iui` command.
+- An example of a whole answer in the Android example.
 - Conformance fixtures, generated hostile-input tests and a timing example.
 - Continuous integration on Linux (x86-64 and Arm), Windows, macOS, WebAssembly and an Android emulator.
 - The repository documentation files that were still missing.

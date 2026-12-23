@@ -3,6 +3,16 @@ package com.goreecloud.interactiveui
 import kotlin.coroutines.cancellation.CancellationException
 import org.json.JSONObject
 
+internal fun ActionDefinition.wire(): Map<String, Any> = mapOf(
+    "name" to name,
+    "description" to description,
+    "effect" to effect.wire,
+    "params" to params.map { (name, param) ->
+        mapOf("name" to name, "type" to param.type.wire, "optional" to param.optional)
+    },
+    "withoutConfirmation" to withoutConfirmation,
+)
+
 /** Decides which requests may take effect. Denies by default. */
 public class Broker internal constructor(private val bridge: Bridge) : AutoCloseable {
     private val handle = (bridge.call("broker.open") as Number).toLong()
@@ -11,16 +21,7 @@ public class Broker internal constructor(private val bridge: Bridge) : AutoClose
         bridge.call("broker.$op", "handle" to handle, *members)
 
     public fun register(action: ActionDefinition) {
-        call(
-            "register",
-            "name" to action.name,
-            "description" to action.description,
-            "effect" to action.effect.wire,
-            "params" to action.params.map { (name, param) ->
-                mapOf("name" to name, "type" to param.type.wire, "optional" to param.optional)
-            },
-            "withoutConfirmation" to action.withoutConfirmation,
-        )
+        call("register", *action.wire().toList().toTypedArray())
     }
 
     /** Replaces any grant for the same instance and action. */

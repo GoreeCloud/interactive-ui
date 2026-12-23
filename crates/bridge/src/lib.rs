@@ -13,8 +13,8 @@ use interactive_ui_core::broker::{
 };
 use interactive_ui_core::json::Json;
 use interactive_ui_core::{
-    to_text, ActionRequest, Catalog, Compiler, Diagnostic, Document, Event, Instance, Limits,
-    Recovery, RenderNode, Type, Value, PROTOCOL_VERSION,
+    guide, to_text, ActionRequest, Catalog, Compiler, Diagnostic, Document, Event, Instance,
+    Limits, Recovery, RenderNode, ReplyPart, ReplyReader, Type, Value, PROTOCOL_VERSION,
 };
 use std::collections::BTreeMap;
 
@@ -248,6 +248,7 @@ fn request_json(request: &ActionRequest) -> Json {
 pub struct Bridge {
     interfaces: BTreeMap<u64, Interface>,
     gates: BTreeMap<u64, Gate>,
+    replies: BTreeMap<u64, ReplyReader>,
     last_handle: u64,
 }
 
@@ -284,6 +285,9 @@ impl Bridge {
         if let Some(op) = op.strip_prefix("broker.") {
             return self.run_broker(op, command);
         }
+        if let Some(op) = op.strip_prefix("reply.") {
+            return self.run_reply(op, command);
+        }
         match op {
             "about" => {
                 return Ok(object([
@@ -291,6 +295,18 @@ impl Bridge {
                     ("protocol", text(PROTOCOL_VERSION)),
                     ("components", Catalog::standard().to_json()),
                 ]))
+            }
+            "guide" => {
+                let actions = match command.0.get("actions") {
+                    None => Vec::new(),
+                    Some(list) => list
+                        .as_arr()
+                        .ok_or_else(|| Failure::command("`actions` must be a list"))?
+                        .iter()
+                        .map(|action| action_def(&Command(action)))
+                        .collect::<Result<_, _>>()?,
+                };
+                return Ok(Json::Str(guide(&catalog(command)?, &actions)));
             }
             "open" => return self.open(command),
             _ => {}
@@ -361,24 +377,7 @@ impl Bridge {
     }
 
     fn open(&mut self, command: &Command<'_>) -> Reply {
-        let mut catalog = Catalog::standard();
-        if let Some(allowed) = command.0.get("components") {
-            let allowed: Vec<&str> = allowed
-                .as_arr()
-                .and_then(|a| a.iter().map(Json::as_str).collect::<Option<_>>())
-                .ok_or_else(|| Failure::command("`components` must list component names"))?;
-            if let Some(unknown) = allowed.iter().find(|name| catalog.get(name).is_none()) {
-                return Err(Failure::command(format!(
-                    "`{unknown}` is not a known component"
-                )));
-            }
-            let names: Vec<String> = catalog.iter().map(|c| c.name.clone()).collect();
-            for name in names {
-                if !allowed.contains(&name.as_str()) {
-                    catalog.remove(&name);
-                }
-            }
-        }
+        let catalog = catalog(command)?;
         let id = command.text("id")?;
         if id.is_empty() || id.len() > 128 {
             return Err(Failure::command("`id` must have 1 to 128 bytes"));
@@ -411,6 +410,39 @@ impl Bridge {
         let (handle, shown) = self.next_handle();
         self.interfaces.insert(handle, interface);
         Ok(object([("handle", shown), ("state", status)]))
+    }
+
+    fn run_reply(&mut self, op: &str, command: &Command<'_>) -> Reply {
+        if op == "open" {
+            let (handle, shown) = self.next_handle();
+            self.replies.insert(handle, ReplyReader::new());
+            return Ok(shown);
+        }
+        let handle = command.number("handle")?;
+        if op == "close" {
+            self.replies.remove(&handle);
+            return Ok(Json::Null);
+        }
+        let reader = self
+            .replies
+            .get_mut(&handle)
+            .ok_or_else(|| Failure::command("the reply is closed"))?;
+        let parts = match op {
+            "push" => reader.push(command.text("text")?),
+            "end" => reader.end(),
+            _ => return Err(Failure::command("unknown operation")),
+        };
+        Ok(Json::Arr(
+            parts
+                .iter()
+                .map(|part| match part {
+                    ReplyPart::Text(s) => object([("text", text(s))]),
+                    ReplyPart::Start => object([("start", Json::Bool(true))]),
+                    ReplyPart::Source(s) => object([("source", text(s))]),
+                    ReplyPart::End => object([("end", Json::Bool(true))]),
+                })
+                .collect(),
+        ))
     }
 
     fn run_broker(&mut self, op: &str, command: &Command<'_>) -> Reply {
@@ -506,6 +538,30 @@ impl Bridge {
         }
         Ok(Json::Null)
     }
+}
+
+/// The components this host can draw: all standard ones, or those it lists.
+fn catalog(command: &Command<'_>) -> Result<Catalog, Failure> {
+    let mut catalog = Catalog::standard();
+    let Some(allowed) = command.0.get("components") else {
+        return Ok(catalog);
+    };
+    let allowed: Vec<&str> = allowed
+        .as_arr()
+        .and_then(|a| a.iter().map(Json::as_str).collect::<Option<_>>())
+        .ok_or_else(|| Failure::command("`components` must list component names"))?;
+    if let Some(unknown) = allowed.iter().find(|name| catalog.get(name).is_none()) {
+        return Err(Failure::command(format!(
+            "`{unknown}` is not a known component"
+        )));
+    }
+    let names: Vec<String> = catalog.iter().map(|c| c.name.clone()).collect();
+    for name in names {
+        if !allowed.contains(&name.as_str()) {
+            catalog.remove(&name);
+        }
+    }
+    Ok(catalog)
 }
 
 fn effect_name(effect: Effect) -> &'static str {

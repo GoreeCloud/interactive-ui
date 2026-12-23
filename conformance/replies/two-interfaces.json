@@ -1,0 +1,26 @@
+[
+  {
+    "text": "**Tip**\n\n"
+  },
+  {
+    "interface": {
+      "name": "Tip",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "Bill: 50 (at least 0)\nTip: 18 % (0 to 40)\nTip: 9.00\n"
+    }
+  },
+  {
+    "text": "\n**Temperature**\n\n"
+  },
+  {
+    "interface": {
+      "name": "Temperature",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "Celsius: 20 °C (-40 to 50)\nFahrenheit: 68.0 °F\n"
+    }
+  }
+]

@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -50,6 +51,8 @@ import com.goreecloud.interactiveui.Execution
 import com.goreecloud.interactiveui.Grant
 import com.goreecloud.interactiveui.InteractiveUi
 import com.goreecloud.interactiveui.ParamDefinition
+import com.goreecloud.interactiveui.Reply
+import com.goreecloud.interactiveui.ReplyPart
 import com.goreecloud.interactiveui.ValueType
 import com.goreecloud.interactiveui.compose.ConfirmationDialog
 import com.goreecloud.interactiveui.compose.InterfaceColors
@@ -96,6 +99,9 @@ class ExampleState(initial: String) : ViewModel() {
 /** One interface on the screen, with what its host knows about it. */
 internal class Session(iui: InteractiveUi, val sample: String, val stream: Boolean) {
     val ui = iui.open()
+
+    /** Set for the sample that is a whole answer and not one interface. */
+    val reply = if (sample == ANSWER) iui.readReply() else null
     val log = mutableStateListOf<String>()
 
     private var received = 0
@@ -104,9 +110,9 @@ internal class Session(iui: InteractiveUi, val sample: String, val stream: Boole
     fun receive(source: String, count: Int): Boolean {
         if (received == source.length) return false
         val piece = source.drop(received).take(count)
-        ui.push(piece)
+        reply?.push(piece) ?: ui.push(piece)
         received += piece.length
-        if (received == source.length) ui.end()
+        if (received == source.length) reply?.end() ?: ui.end()
         return true
     }
 
@@ -132,7 +138,11 @@ private val SAMPLES = mapOf(
     "trend" to "Balance over time",
     "external-action" to "Service controls",
     "unsupported" to "Flawed interface",
+    ANSWER to "Example answer",
 )
+
+/** What an AI could answer: text with an interface in it. Written in advance. */
+private const val ANSWER = "loan"
 
 /** The only sample that asks for something outside itself. */
 private const val WITH_ACTIONS = "external-action"
@@ -193,13 +203,18 @@ private fun Sample(session: Session, allowed: Boolean) {
     val log = session.log
     val assets = LocalContext.current.assets
     val source = remember {
-        assets.open("${session.sample}.iui").use { it.readBytes().decodeToString() }.also {
+        assets.open(session.sample + if (session.reply != null) ".md" else ".iui").use { it.readBytes().decodeToString() }.also {
             if (!session.stream) session.receive(it, it.length)
         }
     }
     LaunchedEffect(session) {
         // Deliver text the way a model would, a few characters at a time.
         while (session.receive(source, 6)) delay(12)
+    }
+
+    if (session.reply != null) {
+        Answer(session.reply)
+        return
     }
 
     val confirmation = rememberConfirmation()
@@ -239,4 +254,22 @@ private fun Sample(session: Session, allowed: Boolean) {
         }
     }
     ConfirmationDialog(confirmation)
+}
+
+@Composable
+private fun Answer(reply: Reply) {
+    val parts by produceState(reply.parts, reply) {
+        val listening = reply.subscribe { value = reply.parts }
+        value = reply.parts
+        awaitDispose { listening.close() }
+    }
+    for ((i, part) in parts.withIndex()) {
+        key(i) {
+            when (part) {
+                // A real app would draw Markdown here.
+                is ReplyPart.Text -> Text(part.text.trim(), style = MaterialTheme.typography.bodyLarge)
+                is ReplyPart.Interactive -> InterfaceView(part.ui)
+            }
+        }
+    }
 }

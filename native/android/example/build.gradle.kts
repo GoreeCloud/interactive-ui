@@ -12,8 +12,8 @@ android {
         applicationId = "com.goreecloud.interactiveui.example"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.1.0-alpha.3"
+        versionCode = 4
+        versionName = "0.1.0-alpha.4"
         // The core is built for these. Other phones must refuse the app, not crash.
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -26,7 +26,7 @@ android {
     sourceSets {
         // The same interfaces as the web example.
         named("main") {
-            assets.directories.addAll(listOf("../../../conformance/valid", "../../../apps/example/samples"))
+            assets.directories.addAll(listOf("../../../conformance/valid", "../../../conformance/replies", "../../../apps/example/samples"))
         }
         // UI tests that run on this computer and on a device.
         named("test") { kotlin.directories.add("src/sharedTest/kotlin") }
