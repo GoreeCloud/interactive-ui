@@ -1,6 +1,7 @@
 package com.goreecloud.interactiveui.example
 
 import android.graphics.Bitmap
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasClickAction
@@ -34,7 +35,7 @@ class ScreenshotTest(private val sample: String, private val dark: Boolean, priv
     @Test
     fun picture() {
         if (size == "tablet") RuntimeEnvironment.setQualifiers("w840dp-h1600dp-mdpi")
-        compose.setContent { ExampleApp(sample, dark) }
+        compose.setContent { ExampleApp(remember { ExampleState(sample) }, dark) }
         compose.waitForIdle()
         save(sample, compose.onRoot().captureToImage().asAndroidBitmap())
         if (sample == "what-if") {

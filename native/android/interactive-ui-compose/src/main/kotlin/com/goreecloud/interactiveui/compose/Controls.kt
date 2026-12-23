@@ -29,6 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -249,7 +252,14 @@ internal fun InterfaceScope.Select(node: ViewNode) {
 @Composable
 internal fun InterfaceScope.ActionButton(node: ViewNode) {
     var error by remember { mutableStateOf<String?>(null) }
-    val press = { error = press(node) }
+    val focus = LocalFocusManager.current
+    val input = LocalInputModeManager.current
+    val press = {
+        // Puts the keyboard away, which would cover what happens next. Someone
+        // using a real keyboard keeps their place.
+        if (input.inputMode == InputMode.Touch) focus.clearFocus()
+        error = press(node)
+    }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when (node.props["tone"]) {
             "neutral" -> OutlinedButton(press, enabled = node.enabled) { Text(show(node, "label")) }

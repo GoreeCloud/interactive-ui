@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-23T19:45:01+00:00.
+Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2026-12-23T21:13:52+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -25,7 +25,7 @@ Everything here is in source and covered by automated tests. Nothing is released
 
 ## Supported platforms
 
-Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The web packages are tested in Node, in Chromium, Firefox and WebKit on Linux, and in Chromium with a phone-sized screen. The Android library and example are tested on the build computer and on an Android 16 emulator with 16 KiB memory pages. They include code for Arm64 and x86-64. The founder opened the example on a real phone on 2026-12-23: six samples were drawn, a slider worked and the results were right. Confirming an action, TalkBack, tablets and Safari on Apple hardware have not been tested on real devices.
+Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with the current Rust, and on Linux with Rust 1.85. The web packages are tested in Node, in Chromium, Firefox and WebKit on Linux, and in Chromium with a phone-sized screen. The Android library and example are tested on the build computer and on an Android 16 emulator with 16 KiB memory pages. They include code for Arm64 and x86-64. The founder opened the example on a real phone on 2026-12-23: six samples were drawn, a slider worked and the results were right. On the same day the assistant used it on a OnePlus N200 with Android 17: typing, choosing from a list, streaming, dark mode, and an action that was declined, confirmed and forbidden all worked. TalkBack, tablets and Safari on Apple hardware have not been tested on real devices.
 
 ## Limitations
 
