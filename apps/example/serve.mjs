@@ -10,6 +10,7 @@ const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
   ".wasm": "application/wasm",
   ".iui": "text/plain; charset=utf-8",
 };
@@ -23,7 +24,7 @@ createServer((request, response) => {
     return;
   }
   if (path === "/favicon.ico") {
-    // Browsers ask for one; this example has no icon.
+    // Some browsers ask for this too. The page names icon.svg.
     response.writeHead(204).end();
     return;
   }

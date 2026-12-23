@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T18:45:38+00:00.
+Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-23T18:46:31+00:00.
 
 Nothing has been released.
 
@@ -19,6 +19,7 @@ Nothing has been released.
 - Conformance fixtures, generated hostile-input tests and a timing example.
 - Continuous integration on Linux (x86-64 and Arm), Windows, macOS, WebAssembly and an Android emulator.
 - The repository documentation files that were still missing.
+- The official InteractiveUI icon, in both example apps.
 
 ### Changed
 
