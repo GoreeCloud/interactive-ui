@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.6. External document version: 0.5.0. Last edited: 2026-12-23T22:11:41+00:00.
+Internal document revision: rev.7. External document version: 0.6.0. Last edited: 2026-12-24T03:09:16+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -32,7 +32,7 @@ Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with t
 ## Limitations
 
 - On the web, every sample passes automated accessibility checks and fits a 320-pixel screen, with and without GoreeCloud UI. On Android, every sample passes the automated checks of the Accessibility Test Framework. Nobody has tested either with a screen reader yet.
-- The guide has not been tried with a range of models. The answers in `conformance/replies` were written by one assistant, Claude, that also worked on the code, so they show that the guide is sufficient, not how often other models follow it.
+- The guide has had one small trial with live models, on 2026-12-23: 15 everyday questions through GoreeCloud AI, mostly answered by Solar Mini 4.5 and once by Muse Ember 1.1. Ten answers were complete. Six contained a tool, and all six work; four rightly had only text. Five were cut off by that app, whose length limit left no room for a model that thinks first. Allow about 12,000 output tokens. The answers in `conformance/replies` were written by Claude, which also worked on the code.
 - The WebAssembly file is about 490 KiB before compression.
 - Custom components can be drawn in React and Compose, but their contracts can only be registered from Rust.
 - On Android, what a user entered is lost when the system ends the app, unless the host saves it.
@@ -40,4 +40,4 @@ Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with t
 - The Android library is built for 64-bit phones only. An app that uses it should limit itself to those types.
 - Request history is kept in memory only.
 - `step` is advice to the host; values between steps are accepted.
-- Decimal numbers use ordinary binary floating point, so amounts of money can round differently from decimal arithmetic.
+- Decimal numbers use ordinary binary floating point. `round` and `format` correct for this, but long sums of money can still differ from decimal arithmetic in the last digit.

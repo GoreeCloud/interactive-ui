@@ -1,6 +1,6 @@
 # InteractiveUI language 0.1
 
-Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-23T22:11:41+00:00.
+Internal document revision: rev.3. External document version: 0.3.0. Last edited: 2026-12-24T03:09:16+00:00.
 
 **Status: draft, implemented by `interactive-ui-core` 0.1.0-alpha.1.**
 
@@ -57,7 +57,7 @@ Use `concat` to join text. `%` takes the sign of its left operand.
 | `abs(x)` | Distance from zero |
 | `min(a, b, ...)`, `max(a, b, ...)` | Smallest or largest of 2 to 32 numbers |
 | `clamp(x, low, high)` | `x` limited to the range |
-| `floor(x)`, `ceil(x)`, `round(x)` | An integer; `round` takes halves away from zero |
+| `floor(x)`, `ceil(x)`, `round(x)` | An integer |
 | `round(x, digits)` | A number rounded to 0 to 12 decimals |
 | `format(x, digits)` | Text with exactly 0 to 12 decimals |
 | `pow(x, n)` | `x` to an integer power from -1024 to 1024 |
@@ -66,9 +66,11 @@ Use `concat` to join text. `%` takes the sign of its left operand.
 | `length(text)` | Number of characters |
 | `concat(a, b, ...)` | Text made from 1 to 32 single values |
 
+`round` and `format` round as on paper: halves go away from zero, judged on the first 15 significant digits. So `format(1.005, 2)` is `1.01`, although the nearest binary number lies slightly below 1.005.
+
 ## Components
 
-`Name(properties) { children }`. The first properties can be given without a name, as listed by `iui components --json`. Three property names are special:
+`Name(properties) { children }`. All required properties can be given without a name, in the order that `iui components --json` lists them, and in some components more. Naming everything after the first value or two is easier to read. Three property names are special:
 
 - `bind: name` connects an input to a state variable.
 - `action: name` connects a button to an action.
