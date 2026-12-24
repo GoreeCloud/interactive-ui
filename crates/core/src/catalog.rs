@@ -206,7 +206,7 @@ impl Catalog {
             ComponentDef::new("Heading", "heading")
                 .required("text", Text)
                 .optional("level", Integer)
-                .positional(1),
+                .positional(2),
             ComponentDef::new("Row", "group").container(),
             ComponentDef::new("Column", "group").container(),
             ComponentDef::new("Section", "region")

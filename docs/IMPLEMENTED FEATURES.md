@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.7. External document version: 0.6.0. Last edited: 2026-12-24T03:09:16+00:00.
+Internal document revision: rev.8. External document version: 0.7.0. Last edited: 2026-12-24T04:29:18+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -32,7 +32,7 @@ Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with t
 ## Limitations
 
 - On the web, every sample passes automated accessibility checks and fits a 320-pixel screen, with and without GoreeCloud UI. On Android, every sample passes the automated checks of the Accessibility Test Framework. Nobody has tested either with a screen reader yet.
-- The guide has had one small trial with live models, on 2026-12-23: 15 everyday questions through GoreeCloud AI, mostly answered by Solar Mini 4.5 and once by Muse Ember 1.1. Ten answers were complete. Six contained a tool, and all six work; four rightly had only text. Five were cut off by that app, whose length limit left no room for a model that thinks first. Allow about 12,000 output tokens. The answers in `conformance/replies` were written by Claude, which also worked on the code.
+- The guide has had one small trial with live models, on 2026-12-23: 20 everyday questions through GoreeCloud AI, one run each. Solar Mini 4.5 wrote most answers, Muse Ember 1.1 two and Claude Haiku 5.5 one. At first 5 of 15 answers were cut off by a limit of 4,096 output tokens, because the models think first; with 12,000, all five repeats were complete. All 11 tools are usable and four questions rightly got only text. Small local models have not been tried. The answers in `conformance/replies` were written by Claude, which also worked on the code.
 - The WebAssembly file is about 490 KiB before compression.
 - Custom components can be drawn in React and Compose, but their contracts can only be registered from Rust.
 - On Android, what a user entered is lost when the system ends the app, unless the host saves it.
