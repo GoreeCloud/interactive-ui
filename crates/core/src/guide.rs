@@ -176,7 +176,8 @@ fn signature(def: &ComponentDef, shared: &BTreeMap<String, Vec<String>>) -> Stri
                 .collect::<Vec<_>>()
                 .join(" or "),
         };
-        parts.push(if i < def.positional {
+        // Others may be unnamed too, but naming them tells the model more.
+        parts.push(if i < def.positional && matches!(prop.ty, PropType::Text) {
             format!("{}{mark}", prop.name)
         } else {
             format!("{}{mark}: {ty}", prop.name)
