@@ -76,7 +76,7 @@ pub struct ComponentDef {
     pub name: String,
     /// Accessibility role the host must expose.
     pub role: String,
-    /// Properties in positional order; the first `positional` may be unnamed.
+    /// Properties in positional order. See [`ComponentDef::unnamed`].
     pub props: Vec<PropDef>,
     pub positional: usize,
     /// Set for components that edit state; they must be bound.
@@ -114,6 +114,15 @@ impl ComponentDef {
             required,
         });
         self
+    }
+
+    /// How many properties may be given without a name, in order.
+    ///
+    /// At least every leading required one. Models often write
+    /// `Select("Size", ["S", "M"], bind: size)`, which can mean only one thing.
+    pub fn unnamed(&self) -> usize {
+        let required = self.props.iter().take_while(|p| p.required).count();
+        self.positional.max(required)
     }
 
     /// Allow the first `count` properties to be written without a name.
@@ -316,7 +325,7 @@ impl Catalog {
                                 ("name".into(), text(&p.name)),
                                 ("accepts".into(), text(&p.ty.describe())),
                                 ("required".into(), Json::Bool(p.required)),
-                                ("positional".into(), Json::Bool(i < def.positional)),
+                                ("positional".into(), Json::Bool(i < def.unnamed())),
                             ])
                         })
                         .collect();

@@ -602,6 +602,40 @@ fn infer_call(
     }
 }
 
+/// `x` with exactly `digits` decimals, rounded as a person would on paper.
+///
+/// 1.5 * 0.15 * 5 is 1.125, but its nearest binary number lies just below. So the
+/// first 15 significant digits decide, which every such number keeps, and halves
+/// go away from zero. Never gives "-0".
+fn rounded(x: f64, digits: usize) -> String {
+    // No binary number this large has a digit to round that anyone wrote.
+    if x.abs() >= 1e15 {
+        return format!("{x:.digits$}");
+    }
+    let text = format!("{:.14e}", x.abs());
+    let (mantissa, exponent) = text.split_once('e').unwrap_or((&text, "0"));
+    let all: u128 = mantissa.replace('.', "").parse().unwrap_or(0);
+    let exponent: i32 = exponent.parse().unwrap_or(0);
+    // `all` counts units of 10^(exponent - 14); make it count units of 10^-digits.
+    let shift = 14 - exponent - digits as i32;
+    let units = match shift {
+        ..=0 => all * 10u128.pow(shift.unsigned_abs()),
+        1..=16 => {
+            let step = 10u128.pow(shift.unsigned_abs());
+            (all + step / 2) / step
+        }
+        _ => 0,
+    };
+    let sign = if x < 0.0 && units > 0 { "-" } else { "" };
+    let plain = format!("{units:0>width$}", width = digits + 1);
+    let (whole, part) = plain.split_at(plain.len() - digits);
+    if digits == 0 {
+        format!("{sign}{whole}")
+    } else {
+        format!("{sign}{whole}.{part}")
+    }
+}
+
 fn floats(a: &Value, b: &Value) -> Result<(f64, f64), EvalError> {
     a.as_f64().zip(b.as_f64()).ok_or(EvalError::WrongType)
 }
@@ -695,12 +729,16 @@ fn eval_call(function: Function, args: &[Value], budget: &mut Budget) -> Result<
         Function::Ceil => whole(float(first)?.ceil()),
         Function::Floor => whole(float(first)?.floor()),
         Function::Round => match args.get(1) {
-            None => whole(float(first)?.round()),
-            Some(digits) => {
-                // Exact: powers of ten up to 10^22 have no rounding error.
-                let scale: f64 = std::iter::repeat_n(10.0, decimals(digits)?).product();
-                number((float(first)? * scale).round() / scale)
-            }
+            None => whole(
+                rounded(float(first)?, 0)
+                    .parse()
+                    .map_err(|_| EvalError::OutOfRange)?,
+            ),
+            Some(digits) => number(
+                rounded(float(first)?, decimals(digits)?)
+                    .parse()
+                    .map_err(|_| EvalError::OutOfRange)?,
+            ),
         },
         Function::Sqrt => match float(first)? {
             n if n < 0.0 => Err(EvalError::OutOfRange),
@@ -760,14 +798,7 @@ fn eval_call(function: Function, args: &[Value], budget: &mut Budget) -> Result<
         },
         Function::Format => {
             let digits = decimals(args.get(1).ok_or(EvalError::WrongType)?)?;
-            let text = format!("{:.*}", digits, float(first)?);
-            // Rounding a small negative number must not display "-0.00".
-            let zero = text.bytes().all(|b| matches!(b, b'-' | b'0' | b'.'));
-            Ok(Value::Str(if zero {
-                text.trim_start_matches('-').to_owned()
-            } else {
-                text
-            }))
+            Ok(Value::Str(rounded(float(first)?, digits)))
         }
         Function::Concat => {
             let mut out = String::new();
@@ -789,5 +820,53 @@ fn widen(value: Value, args: &[Value]) -> Result<Value, EvalError> {
         Ok(value)
     } else {
         value.coerce(Type::Number).ok_or(EvalError::WrongType)
+    }
+}
+
+#[cfg(test)]
+mod rounding {
+    use super::rounded;
+
+    #[test]
+    fn it_rounds_as_on_paper() {
+        for (x, digits, text) in [
+            (1.5 * 0.15 * 5.0, 2, "1.13"),
+            (0.15 * 1.5, 2, "0.23"),
+            (1.005, 2, "1.01"),
+            (2.675, 2, "2.68"),
+            (-2.675, 2, "-2.68"),
+            (2.665, 2, "2.67"),
+            (0.1 + 0.2, 12, "0.300000000000"),
+            (2.4999, 0, "2"),
+            (2.5, 0, "3"),
+            (-0.004, 2, "0.00"),
+            (0.005, 2, "0.01"),
+            (0.0049, 2, "0.00"),
+            (1e-300, 12, "0.000000000000"),
+            (0.0, 0, "0"),
+            (999.995, 2, "1000.00"),
+            (999_999_999_999_999.0, 0, "999999999999999"),
+            (123_456_789_012.345, 2, "123456789012.35"),
+            (9_007_199_254_740_991.0, 0, "9007199254740991"),
+            (1e21, 1, "1000000000000000000000.0"),
+        ] {
+            assert_eq!(rounded(x, digits), text, "{x} to {digits}");
+        }
+    }
+
+    #[test]
+    fn it_never_moves_a_number_by_more_than_half_a_step() {
+        let mut seed = 7u64;
+        for _ in 0..200_000 {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+            let digits = (seed >> 60) as usize % 7;
+            let x = ((seed >> 20) as i32 as f64) / 10f64.powi((seed % 9) as i32);
+            let y: f64 = rounded(x, digits).parse().unwrap();
+            let half = 0.5 / 10f64.powi(digits as i32);
+            assert!(
+                (x - y).abs() <= half * (1.0 + 1e-6) + x.abs() * 1e-14,
+                "{x} {digits} {y}"
+            );
+        }
     }
 }

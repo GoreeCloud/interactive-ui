@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.7. External document version: 0.6.0. Last edited: 2026-12-23T22:11:41+00:00.
+Internal document revision: rev.8. External document version: 0.7.0. Last edited: 2026-12-24T03:09:16+00:00.
 
 Nothing has been released.
 
@@ -25,6 +25,8 @@ Nothing has been released.
 
 ### Changed
 
+- All required properties can be given without a name, because models often write `Select("Size", ["S", "M"], bind: size)`.
+- `round` and `format` round as on paper, so 1.005 becomes 1.01.
 - A button whose action never arrives becomes readable text instead of making the whole streamed interface unusable.
 - The bridge can hold several separate sets of interfaces, and turns an internal failure into an error on native platforms.
 - On Android, a small table fills its frame, and the example refuses 32-bit phones, where it would have crashed.

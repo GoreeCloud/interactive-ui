@@ -408,7 +408,7 @@ impl Builder {
         if container && !def.children {
             return Err(structure(format!("`{name}` cannot contain components")));
         }
-        if draft.positional.len() > def.positional {
+        if draft.positional.len() > def.unnamed() {
             return Err(Diagnostic::new(
                 Code::UnknownProperty,
                 format!("`{name}` has too many unnamed properties"),

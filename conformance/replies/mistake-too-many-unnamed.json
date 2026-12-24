@@ -1,0 +1,18 @@
+[
+  {
+    "interface": {
+      "name": "Extra",
+      "status": "ready",
+      "warnings": [
+        {
+          "code": "unknown-property",
+          "message": "`Select` has too many unnamed properties",
+          "line": 5,
+          "column": 5
+        }
+      ],
+      "error": null,
+      "text": "Choose a size\n[Select is not available here] Size\n"
+    }
+  }
+]

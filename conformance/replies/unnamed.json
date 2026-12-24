@@ -1,0 +1,14 @@
+[
+  {
+    "text": "Pick a direction and an amount:\n\n"
+  },
+  {
+    "interface": {
+      "name": "Cups",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "Direction: Cups to milliliters (options: Cups to milliliters, Milliliters to cups)\nCoats: 2 (1 to 4)\nResult: 473.18\nBoth (chart)\n  Amount: 2\n  Result: 473.176\nSizes\n  Cups | mL\n  1 | 237\n  2 | 473\nOf ten cups: 2 of 10\n"
+    }
+  }
+]
