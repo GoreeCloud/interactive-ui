@@ -1,6 +1,6 @@
 # InteractiveUI language 0.1
 
-Internal document revision: rev.3. External document version: 0.3.0. Last edited: 2026-12-24T03:09:16+00:00.
+Internal document revision: rev.4. External document version: 0.4.0. Last edited: 2026-12-26T12:54:31+00:00.
 
 **Status: draft, implemented by `interactive-ui-core` 0.1.0-alpha.1.**
 
@@ -60,7 +60,7 @@ Use `concat` to join text. `%` takes the sign of its left operand.
 | `floor(x)`, `ceil(x)`, `round(x)` | An integer |
 | `round(x, digits)` | A number rounded to 0 to 12 decimals |
 | `format(x, digits)` | Text with exactly 0 to 12 decimals |
-| `pow(x, n)` | `x` to an integer power from -1024 to 1024 |
+| `pow(x, n)` | `x` to a whole power from -1024 to 1024. `n` may be a `number`, such as `years * 12`; a fraction gives an error value |
 | `sqrt(x)` | Square root |
 | `sum(list)`, `avg(list)`, `count(list)` | Over a list; `avg` of an empty list is unavailable |
 | `length(text)` | Number of characters |

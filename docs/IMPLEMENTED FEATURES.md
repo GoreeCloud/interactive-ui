@@ -1,6 +1,6 @@
 # Implemented features
 
-Internal document revision: rev.8. External document version: 0.7.0. Last edited: 2026-12-24T04:29:18+00:00.
+Internal document revision: rev.9. External document version: 0.8.0. Last edited: 2026-12-26T12:54:31+00:00.
 
 Everything here is in source and covered by automated tests. Nothing is released, packaged or deployed.
 
@@ -32,7 +32,7 @@ Tests run in CI on Linux x86-64 and Arm64, Windows x86-64 and macOS Arm64 with t
 ## Limitations
 
 - On the web, every sample passes automated accessibility checks and fits a 320-pixel screen, with and without GoreeCloud UI. On Android, every sample passes the automated checks of the Accessibility Test Framework. Nobody has tested either with a screen reader yet.
-- The guide has had one small trial with live models, on 2026-12-23: 20 everyday questions through GoreeCloud AI, one run each. Solar Mini 4.5 wrote most answers, Muse Ember 1.1 two and Claude Haiku 5.5 one. At first 5 of 15 answers were cut off by a limit of 4,096 output tokens, because the models think first; with 12,000, all five repeats were complete. All 11 tools are usable and four questions rightly got only text. Small local models have not been tried. The answers in `conformance/replies` were written by Claude, which also worked on the code.
+- The guide has had one small trial with live models, on 2026-12-23: 20 everyday questions through GoreeCloud AI, one run each. Solar Mini 4.5 wrote most answers, Muse Ember 1.1 two and Claude Haiku 5.5 one. At first 5 of 15 answers were cut off by a limit of 4,096 output tokens, because the models think first; with 12,000, all five repeats were complete. All 11 tools are usable and four questions rightly got only text. On 2026-12-26 two small models ran on a laptop with llama.cpp, four questions each, one run. Qwen3 4B, without thinking, chose well: two tools with correct formulas, one of which needed a fix in this language, and plain text for the capital of France, but it only asked back about a space heater. Qwen2.5 1.5B is too small: it wrote a tool for all four, one could not be read, and the loan and heater amounts were wrong. Do not give the guide to models of that size. The answers in `conformance/replies` were written by Claude, which also worked on the code.
 - The WebAssembly file is about 490 KiB before compression.
 - Custom components can be drawn in React and Compose, but their contracts can only be registered from Rust.
 - On Android, what a user entered is lost when the system ends the app, unless the host saves it.

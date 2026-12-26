@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.8. External document version: 0.7.0. Last edited: 2026-12-24T03:09:16+00:00.
+Internal document revision: rev.9. External document version: 0.8.0. Last edited: 2026-12-26T12:54:31+00:00.
 
 Nothing has been released.
 
@@ -25,6 +25,7 @@ Nothing has been released.
 
 ### Changed
 
+- `pow` accepts a calculated power such as `years * 12` when it is whole, also when `years` is a `number`. A small local model wrote a correct loan calculator that was refused for this.
 - All required properties can be given without a name, because models often write `Select("Size", ["S", "M"], bind: size)`.
 - `round` and `format` round as on paper, so 1.005 becomes 1.01.
 - A button whose action never arrives becomes readable text instead of making the whole streamed interface unusable.
