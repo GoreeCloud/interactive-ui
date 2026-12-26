@@ -154,7 +154,7 @@ jobs:
     timeout-minutes: 45
     env:
       GC_UI_SOURCE: ${{ github.workspace }}/.gc-ui
-      GC_UI_REVISION: d9c2235451c3cf7c4e7bcdee9fc7b498b486c799
+      GC_UI_REVISION: 917c489eea8ca055d995dbda74d9c69541929886
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
