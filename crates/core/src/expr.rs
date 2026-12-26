@@ -581,8 +581,10 @@ fn infer_call(
         }
         Function::Format | Function::Pow | Function::Round => {
             want(types[0].is_numeric(), "a number first")?;
+            // A power may be calculated, such as `years * 12`, and is checked for being whole later.
+            let calculated = function == Function::Pow && types[1].is_numeric();
             want(
-                types.get(1).is_none_or(|t| *t == Type::Integer),
+                calculated || types.get(1).is_none_or(|t| *t == Type::Integer),
                 "an integer second",
             )?;
             Ok(match function {
@@ -694,6 +696,20 @@ fn numbers(list: &Value, budget: &mut Budget) -> Result<Vec<f64>, EvalError> {
 }
 
 /// Repeated multiplication, because `powf` is not exact across platforms.
+/// A whole power, also from a calculation that is whole except for the last binary digits,
+/// such as 0.1 * 30. A real fraction is refused: its result would depend on the platform.
+fn whole_power(value: &Value) -> Result<i64, EvalError> {
+    if let Value::Int(exponent) = value {
+        return Ok(*exponent);
+    }
+    let exact = value.as_f64().ok_or(EvalError::WrongType)?;
+    let near = exact.round();
+    if near.abs() > 1024.0 || (exact - near).abs() > 1e-9 {
+        return Err(EvalError::OutOfRange);
+    }
+    Ok(near as i64)
+}
+
 fn power(base: f64, exponent: i64) -> Result<Value, EvalError> {
     if exponent.abs() > 1024 {
         return Err(EvalError::OutOfRange);
@@ -744,13 +760,11 @@ fn eval_call(function: Function, args: &[Value], budget: &mut Budget) -> Result<
             n if n < 0.0 => Err(EvalError::OutOfRange),
             n => number(n.sqrt()),
         },
-        Function::Pow => match args.get(1) {
-            Some(Value::Int(exponent)) => {
-                budget.spend(exponent.unsigned_abs().min(1024) as usize)?;
-                power(float(first)?, *exponent)
-            }
-            _ => Err(EvalError::WrongType),
-        },
+        Function::Pow => {
+            let exponent = whole_power(args.get(1).ok_or(EvalError::WrongType)?)?;
+            budget.spend(exponent.unsigned_abs().min(1024) as usize)?;
+            power(float(first)?, exponent)
+        }
         Function::Min | Function::Max => {
             let mut best = first;
             for candidate in &args[1..] {
@@ -868,5 +882,27 @@ mod rounding {
                 "{x} {digits} {y}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod powers {
+    use super::{whole_power, Value};
+
+    #[test]
+    fn only_whole_powers_are_accepted() {
+        for (given, power) in [
+            (360.0, 360),
+            (-360.0, -360),
+            (0.1 * 30.0, 3),
+            (0.0, 0),
+            (1024.0, 1024),
+        ] {
+            assert_eq!(whole_power(&Value::Num(given)).ok(), Some(power), "{given}");
+        }
+        for refused in [0.5, 56.4, -1.001, 1025.0, 1e300] {
+            assert!(whole_power(&Value::Num(refused)).is_err(), "{refused}");
+        }
+        assert!(whole_power(&Value::Str("2".into())).is_err());
     }
 }

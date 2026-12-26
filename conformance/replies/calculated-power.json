@@ -1,0 +1,14 @@
+[
+  {
+    "text": "Years may be a `number`; the months are still whole:\n\n"
+  },
+  {
+    "interface": {
+      "name": "Mortgage",
+      "status": "ready",
+      "warnings": [],
+      "error": null,
+      "text": "# Mortgage\nAmount: 100000 USD (at least 1)\nRate: 4.5 % (0.1 to 15)\nYears: 30 (1 to 40)\nEach month: 506.69 USD\n"
+    }
+  }
+]
