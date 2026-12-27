@@ -20,7 +20,7 @@ include(":interactive-ui", ":interactive-ui-compose")
 // The example uses GoreeCloud UI, which is shared as source and not published.
 // The libraries do not need it. Give an exact, unchanged checkout.
 providers.environmentVariable("GC_UI_SOURCE").orNull?.let { path ->
-    val expected = "917c489eea8ca055d995dbda74d9c69541929886"
+    val expected = "e57fd765a2c331bb6b4094c8e72dbdb5a030c271"
     fun git(vararg arguments: String): String = providers.exec {
         workingDir = File(path)
         commandLine(listOf("git") + arguments)
