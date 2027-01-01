@@ -68,3 +68,21 @@ for (const file of replies) {
     }
   });
 }
+
+const savedInput = JSON.parse(read("saved-input.json"));
+assert.ok(savedInput.length > 20);
+for (const { name, interface: file, saved, restored, refused } of savedInput) {
+  test(`saved input: ${name}`, () => {
+    const ui = iui.open({ strict: true });
+    ui.push(read(`valid/${file}.iui`));
+    ui.end();
+    const before = ui.snapshot();
+    if (refused) {
+      assert.throws(() => ui.restoreInput(saved), { code: refused });
+      assert.equal(ui.snapshot(), before);
+    } else {
+      assert.deepEqual(ui.restoreInput(saved), restored);
+      assert.deepEqual(JSON.parse(ui.saveInput()), JSON.parse(saved));
+    }
+  });
+}

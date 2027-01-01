@@ -14,7 +14,8 @@ use interactive_ui_core::broker::{
 use interactive_ui_core::json::Json;
 use interactive_ui_core::{
     guide, to_text, ActionRequest, Catalog, Compiler, Diagnostic, Document, Event, Instance,
-    Limits, Recovery, RenderNode, ReplyPart, ReplyReader, Type, Value, PROTOCOL_VERSION,
+    Limits, Recovery, RenderNode, ReplyPart, ReplyReader, SavedInputError, Type, Value,
+    PROTOCOL_VERSION,
 };
 use std::collections::BTreeMap;
 
@@ -44,6 +45,15 @@ impl From<Denial> for Failure {
         Failure {
             code: denial.code(),
             message: denial.to_string(),
+        }
+    }
+}
+
+impl From<SavedInputError> for Failure {
+    fn from(error: SavedInputError) -> Self {
+        Failure {
+            code: error.code(),
+            message: error.to_string(),
         }
     }
 }
@@ -343,6 +353,19 @@ impl Bridge {
                 Some(instance) => Ok(Json::Str(instance.document().to_json().to_pretty())),
                 None => Err(Failure::command("the interface is not complete")),
             },
+            "saveInput" => match &interface.running {
+                Some(instance) => Ok(Json::Str(instance.save_input()?)),
+                None => Err(SavedInputError::Incomplete.into()),
+            },
+            "restoreInput" => {
+                let saved = command.text("saved")?;
+                let instance = interface
+                    .running
+                    .as_mut()
+                    .ok_or(SavedInputError::Incomplete)?;
+                let changed = instance.restore_input(saved)?;
+                Ok(Json::Arr(changed.iter().map(|c| text(c)).collect()))
+            }
             "input" | "press" => {
                 let node = command.text("node")?.to_owned();
                 let event = if op == "press" {

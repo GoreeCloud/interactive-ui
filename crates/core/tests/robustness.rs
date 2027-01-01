@@ -59,6 +59,38 @@ fn exercise(document: Document, random: &mut Random) {
         });
         let _ = ui.dispatch(&Event::Press { node });
     }
+    save_and_restore(&ui, random);
+}
+
+/// Saved input gives back the same interface, and damage never half applies.
+fn save_and_restore(ui: &Instance, random: &mut Random) {
+    let start = || {
+        let (catalog, limits) = (Catalog::standard(), Limits::default());
+        Instance::new(ui.document().clone(), catalog, limits, "again", 1)
+    };
+    let saved = match ui.save_input() {
+        Ok(saved) => saved,
+        Err(error) => {
+            let expected = ["incomplete", "too-large"];
+            assert!(expected.contains(&error.code()), "{error}");
+            return;
+        }
+    };
+    let mut again = start();
+    again
+        .restore_input(&saved)
+        .unwrap_or_else(|e| panic!("saved input was refused: {e}\n{saved}"));
+    assert_eq!(again.render(), ui.render(), "{saved}");
+    assert_eq!(again.save_input().as_ref(), Ok(&saved));
+
+    let damaged = damage(&saved, random);
+    let mut other = start();
+    if other.restore_input(&damaged).is_err() {
+        assert_eq!(other.render(), start().render(), "{damaged}");
+    } else {
+        let _ = to_text(&other.render());
+        assert!(other.save_input().is_ok(), "{damaged}");
+    }
 }
 
 const FRAGMENTS: [&str; 44] = [

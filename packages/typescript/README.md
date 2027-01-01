@@ -1,6 +1,6 @@
 # InteractiveUI for TypeScript
 
-Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2026-12-23T22:11:41+00:00.
+Internal document revision: rev.3. External document version: 0.3.0. Last edited: 2027-01-01T23:28:54+00:00.
 
 Runs InteractiveUI interfaces in browsers and Node. Not published yet; build it from this repository.
 
@@ -19,10 +19,13 @@ ui.snapshot().view;      // components to draw
 ui.input("$1", 40);      // what the user entered
 ui.press("reset");       // what the user pressed
 ui.document();           // canonical JSON to store; reopen with iui.restore(json)
+ui.saveInput();          // what the user changed; put back with ui.restoreInput(saved)
 ui.close();
 ```
 
 A rejected interface does not throw. `ui.status` becomes `failed`, `snapshot().error` says why, and what was accepted before still shows. Refused input throws an `InteractiveUIError` with a stable `code`.
+
+Keep saved input next to the document or source it came from. It holds what the user wrote, but no permissions: a restored interface is a new instance, so grant again what it may do. `restoreInput` throws and changes nothing if the text does not fit.
 
 ## With an AI model
 

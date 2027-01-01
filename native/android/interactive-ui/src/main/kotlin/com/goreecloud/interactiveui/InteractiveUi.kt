@@ -190,6 +190,28 @@ public class Interface internal constructor(
         return outcome
     }
 
+    /**
+     * What the user changed, as text to store next to [document] or the source.
+     * It holds what the user wrote, but no identity, grant or request.
+     * @throws InteractiveUiException while the interface is not [Status.Ready].
+     */
+    public fun saveInput(): String = bridge.call("saveInput", "handle" to handle) as String
+
+    /**
+     * Put saved input back; everything it does not mention returns to its
+     * start. Grants are not restored: decide again what this instance may do.
+     * @return the state variables whose value changed.
+     * @throws InteractiveUiException if it does not fit. Nothing has changed then.
+     */
+    public fun restoreInput(saved: String): List<String> {
+        val changed = synchronized(lock) {
+            (bridge.call("restoreInput", "handle" to handle, "saved" to saved) as JSONArray).strings()
+                .also { if (it.isNotEmpty()) picture = null }
+        }
+        if (changed.isNotEmpty()) notifyListeners()
+        return changed
+    }
+
     /** Plain-text form of the current view. */
     public fun text(): String = bridge.call("text", "handle" to handle) as String
 

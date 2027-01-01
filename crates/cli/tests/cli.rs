@@ -103,3 +103,28 @@ fn oversized_input_is_refused() {
     assert_eq!(output.status.code(), Some(1));
     assert!(text(&output.stderr).contains("[limit-exceeded]"));
 }
+
+#[test]
+fn saved_input_is_printed_and_restored() {
+    let file = "valid/memory-calculator.iui";
+    let saved = iui(&["preview", file, "--set", "services=60", "--save"], "");
+    assert_eq!(
+        text(&saved.stdout),
+        "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":60}}\n"
+    );
+    let again = iui(&["preview", file, "--restore", "-"], &text(&saved.stdout));
+    assert!(text(&again.stdout).contains("Required memory: 24.5 GiB"));
+    // Input of another interface, and a mistake in the command.
+    let other = iui(
+        &["preview", "valid/what-if.iui", "--restore", "-"],
+        &text(&saved.stdout),
+    );
+    assert_eq!(other.status.code(), Some(1));
+    assert!(text(&other.stderr).contains("another interface"));
+    assert_eq!(
+        iui(&["preview", file, "--save", "--json"], "")
+            .status
+            .code(),
+        Some(2)
+    );
+}

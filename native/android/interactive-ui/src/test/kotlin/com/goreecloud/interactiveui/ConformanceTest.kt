@@ -4,6 +4,8 @@ import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -52,6 +54,26 @@ class ConformanceTest {
                 file.readText().chunked(size).forEach(reply::push)
                 reply.end()
                 assertEquals("${file.name} in pieces of $size", ordered(expected), ordered(summary(reply)))
+            }
+        }
+    }
+
+    @Test
+    fun savedInputIsRestoredOrRefused() {
+        val cases = JSONArray(root.resolve("saved-input.json").readText()).objects()
+        assertTrue(cases.size > 20)
+        for (case in cases) {
+            val name = case.getString("name")
+            val ui = open(root.resolve("valid/${case.getString("interface")}.iui").readText())
+            val before = ui.snapshot()
+            val saved = case.getString("saved")
+            if (case.has("refused")) {
+                val error = assertThrows(name, InteractiveUiException::class.java) { ui.restoreInput(saved) }
+                assertEquals(name, case.getString("refused"), error.code)
+                assertSame(name, before, ui.snapshot())
+            } else {
+                assertEquals(name, case.getJSONArray("restored").strings(), ui.restoreInput(saved))
+                assertEquals(name, ordered(JSONObject(saved)), ordered(JSONObject(ui.saveInput())))
             }
         }
     }

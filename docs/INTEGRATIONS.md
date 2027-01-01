@@ -1,8 +1,8 @@
 # Integrations
 
-Internal document revision: rev.3. External document version: 0.2.0. Last edited: 2026-12-22T18:45:38+00:00.
+Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2027-01-01T23:28:54+00:00.
 
-The core runs alone and needs no integration. Only the GoreeCloud UI theme exists. This table records where each integration belongs so that hosts can plan.
+The core runs alone and needs no integration. The GoreeCloud UI theme and the use in GoreeCloud AI exist. This table records where each integration belongs so that hosts can plan.
 
 ## GoreeCloud platform systems
 
@@ -15,7 +15,7 @@ The core runs alone and needs no integration. Only the GoreeCloud UI theme exist
 | Wardveil | Can receive denied and failed action events | Planned |
 | GoreeShield | Decides which data a host may bind and keep | Planned; the core sends and stores nothing |
 
-GoreeCloud AI is the first planned consumer.
+GoreeCloud AI for Android is the first consumer. It builds the Kotlin library and Compose renderer from this repository and shows interfaces in answers since [its PR #140](https://github.com/GoreeCloud/ai/pull/140). Its user must turn that on, and it registers no outside action. It does not use saved input yet.
 
 ## Third-party components
 

@@ -1,6 +1,6 @@
 # Changelogs
 
-Internal document revision: rev.9. External document version: 0.8.0. Last edited: 2026-12-26T12:54:31+00:00.
+Internal document revision: rev.10. External document version: 0.9.0. Last edited: 2027-01-01T23:28:54+00:00.
 
 Nothing has been released.
 
@@ -18,6 +18,8 @@ Nothing has been released.
 - InteractiveUI for Android: Kotlin library over the same core, Jetpack Compose renderer, confirmation dialog and an example app with the GoreeCloud UI theme.
 - A guide that teaches a model to write interfaces, and a reader that separates text from interfaces while an answer arrives; in Rust, TypeScript, Kotlin and the `iui` command.
 - An example of a whole answer in the Android example.
+- Saved input: `save_input` and `restore_input` in Rust, `saveInput` and `restoreInput` in TypeScript and Kotlin, and `iui preview --save` and `--restore`. It holds no identity, grant or request.
+- A check that ends the Android example in the background and opens it again, on the emulator in CI.
 - Conformance fixtures, generated hostile-input tests and a timing example.
 - Continuous integration on Linux (x86-64 and Arm), Windows, macOS, WebAssembly and an Android emulator.
 - The repository documentation files that were still missing.
@@ -35,7 +37,7 @@ Nothing has been released.
 - The Android example shows its restart button and action log only where they apply.
 - On Android, pressing a button puts the on-screen keyboard away, which used to cover the result.
 - On Android, the success, warning and danger marks grow with large text.
-- The Android example keeps what was entered when the phone is turned or changes to dark mode.
+- The Android example keeps what was entered when the phone is turned or changes to dark mode, and also when Android ends the app in the background. A forbidden action stays forbidden then.
 - A missing value reports its original cause, such as division by zero.
 - Rendered inputs report the type of value they accept, and charts have the role `figure`.
 

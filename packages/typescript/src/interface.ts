@@ -114,6 +114,29 @@ export class Interface {
     return outcome;
   }
 
+  /**
+   * What the user changed, as text to store next to `document()` or the source.
+   * It holds what the user wrote, but no identity, grant or request. Throws
+   * while the interface is not ready.
+   */
+  saveInput(): string {
+    return this.#bridge.call({ op: "saveInput", handle: this.#handle });
+  }
+
+  /**
+   * Put saved input back; everything it does not mention returns to its start.
+   * Throws and changes nothing if it does not fit this interface. Grants are
+   * not restored: decide again what this instance may do. Returns the names of
+   * the state variables that changed.
+   */
+  restoreInput(saved: string): readonly string[] {
+    const changed = this.#bridge.call<string[]>({ op: "restoreInput", handle: this.#handle, saved });
+    if (changed.length > 0) {
+      this.#changed();
+    }
+    return changed;
+  }
+
   /** Plain-text form of the current view. */
   text(): string {
     return this.#bridge.call({ op: "text", handle: this.#handle });

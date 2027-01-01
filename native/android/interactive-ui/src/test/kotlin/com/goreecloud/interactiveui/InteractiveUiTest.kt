@@ -93,6 +93,27 @@ class InteractiveUiTest {
     }
 
     @Test
+    fun savedInputMovesToANewInstanceWithoutItsPermissions() {
+        val broker = broker()
+        val ui = ready()
+        broker.grant(grant(ui))
+        ui.input("n", 7)
+        ui.input("x", 0.5)
+        val (document, saved) = ui.document() to ui.saveInput()
+        ui.close()
+
+        val again = iui.restore(document)
+        var changes = 0
+        again.subscribe { changes++ }
+        assertEquals(listOf("n", "x"), again.restoreInput(saved))
+        assertEquals(listOf(7L, 0.5), again.snapshot().view.take(2).map { it.value })
+        assertEquals(emptyList<String>(), again.restoreInput(saved))
+        assertEquals(1, changes)
+        refused("not-granted") { broker.submit(again.press("go").requests.single(), 1) }
+        refused("incomplete") { iui.open().saveInput() }
+    }
+
+    @Test
     fun aStreamShowsComponentsEarlyAndAcceptsInputOnlyAtTheEnd() {
         val ui = iui.open()
         val seen = mutableSetOf<Int>()
