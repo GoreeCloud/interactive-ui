@@ -40,19 +40,19 @@ def screen():
                 words = [node.get(k) or "" for k in ("text", "content-desc", "hint")]
                 left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
                 place = ((left + right) // 2, (top + bottom) // 2)
-                found.append((node.get("class"), " ".join(filter(None, words)), place))
+                found.append((" ".join(filter(None, words)), place))
             return found
         time.sleep(1)
     sys.exit("The screen could not be read.")
 
 
-def wait_for(text, kind=None):
+def wait_for(text):
     for _ in range(20):
-        for found_kind, words, place in screen():
-            if text in words and kind in (None, found_kind):
+        for words, place in screen():
+            if text in words:
                 return place
         time.sleep(0.5)
-    sys.exit(f"“{text}” is not on the screen. It shows: {[w for _, w, _ in screen() if w]}")
+    sys.exit(f"“{text}” is not on the screen. It shows: {[w for w, _ in screen() if w]}")
 
 
 def tap(place):
@@ -84,7 +84,7 @@ launch()
 tap(wait_for("Service controls"))
 tap(wait_for("Forbid restarts"))
 wait_for("Allow restarts")
-tap(wait_for("Reason", "android.widget.EditText"))
+tap(wait_for("Reason"))  # the label, which lies inside the text field
 adb("shell", "input", "text", REASON)
 wait_for(REASON)
 before = process()

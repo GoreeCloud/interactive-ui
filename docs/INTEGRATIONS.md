@@ -1,6 +1,6 @@
 # Integrations
 
-Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2027-01-01T23:28:54+00:00.
+Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2027-01-01T23:54:11+00:00.
 
 The core runs alone and needs no integration. The GoreeCloud UI theme and the use in GoreeCloud AI exist. This table records where each integration belongs so that hosts can plan.
 
@@ -36,4 +36,6 @@ There are no third-party crates. JSON reading is implemented here because the fo
 
 ## Package names
 
-Checked on 2026-12-22. The crate name `iui` and the npm names `iui` and `interactive-ui` belong to others. The crate names `interactive-ui-core` and `interactive-ui-cli` were free and are intended, as are packages under `@goreecloud`. Nothing is published or reserved, and trademarks have not been searched.
+Checked on 2026-12-22. The crate name `iui` and the npm names `iui` and `interactive-ui` belong to others. The crate names `interactive-ui-core` and `interactive-ui-cli` were free and are intended, as are packages under `@goreecloud`. Nothing is published or reserved. On 2027-01-01 the two crate names, `interactive-ui` on crates.io and PyPI, and `@goreecloud/interactive-ui` were still free.
+
+A first web search for trademarks on the same day found no registration of InteractiveUI or Interactive UI for software. The words describe what the product does, and many repositories and samples use them, so the name is hard to confuse but also hard to protect. IUI MOBILE is registered in the United States (4814980) for architecture and engineering software; the page that was read does not show whether it is still maintained. This concerns the short command name `iui`. The search was not exhaustive and is not legal advice. Search the official registers before a public release.

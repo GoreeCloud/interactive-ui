@@ -1,16 +1,22 @@
 # Competitive objectives
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T11:51:31+00:00.
+Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2027-01-01T23:54:11+00:00.
 
 InteractiveUI aims to complement existing work where it fits and to do better where it can be measured. No comparison has been run yet, so nothing here claims to be better than another project.
 
 | Project | License | Revision noted | Relevance |
 | --- | --- | --- | --- |
-| [OpenUI](https://github.com/thesysdev/openui) | MIT | `5ce00c0` | Compact streamed language and web rendering |
-| [A2UI](https://github.com/a2ui-project/a2ui) | Apache-2.0 | `e5b34f5` | Declarative interfaces sent by agents |
-| [AG-UI](https://github.com/ag-ui-protocol/ag-ui) | MIT | `27bc26f` | Events between agents and applications |
+| [OpenUI](https://github.com/thesysdev/openui) | MIT | `bc6ce32` | Compact streamed language with web rendering; also has Jetpack Compose and SwiftUI libraries in source |
+| [A2UI](https://github.com/a2ui-project/a2ui) | Apache-2.0 | `66bb108` | Declarative interfaces sent by agents |
+| [AG-UI](https://github.com/ag-ui-protocol/ag-ui) | MIT | `c84d35e` | Events between agents and applications |
 
-Licenses are as reported by GitHub on 2026-12-22. No code, grammar or documentation from these projects is used here, and their source has not been audited. An audit is needed before building an interoperability profile or reusing anything.
+The license files and notices in the source were read on 2027-01-01 at these revisions. The code itself was not audited or run. No code, grammar or documentation from these projects is used here.
+
+- **OpenUI:** MIT, Thesys Inc. It also contains material under other licenses, such as Lucide icons (ISC and MIT) and the Inter font.
+- **A2UI:** Apache-2.0, with a Google LLC notice in nearly every file. Its TypeScript catalog lists the licenses of what it includes. Reuse must keep the notices and say what was changed.
+- **AG-UI:** MIT, but the root license names no copyright holder. Integrations have licenses and holders of their own, such as Apache-2.0 or UPL-1.0. Check each folder before using anything from it.
+
+Before an interoperability profile is built or anything is reused, check the exact files again and audit their code.
 
 ## Objectives to measure
 
