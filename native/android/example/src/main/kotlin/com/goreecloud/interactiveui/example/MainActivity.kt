@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.goreecloud.interactiveui.ActionDefinition
 import com.goreecloud.interactiveui.ActionHost
@@ -50,9 +51,12 @@ import com.goreecloud.interactiveui.Effect
 import com.goreecloud.interactiveui.Execution
 import com.goreecloud.interactiveui.Grant
 import com.goreecloud.interactiveui.InteractiveUi
+import com.goreecloud.interactiveui.InteractiveUiException
+import com.goreecloud.interactiveui.Interface
 import com.goreecloud.interactiveui.ParamDefinition
 import com.goreecloud.interactiveui.Reply
 import com.goreecloud.interactiveui.ReplyPart
+import com.goreecloud.interactiveui.Status
 import com.goreecloud.interactiveui.ValueType
 import com.goreecloud.interactiveui.compose.ConfirmationDialog
 import com.goreecloud.interactiveui.compose.InterfaceColors
@@ -75,15 +79,26 @@ class MainActivity : ComponentActivity() {
 
 /**
  * What must outlive the screen. Android builds a new screen when the phone is
- * turned or changes to dark mode, and nobody should lose their input then.
+ * turned or changes to dark mode, and nobody should lose their input then. It
+ * also ends apps in the background, so Android keeps a small copy in [kept].
  */
-class ExampleState(initial: String) : ViewModel() {
-    constructor() : this("memory-calculator")
+class ExampleState(kept: SavedStateHandle) : ViewModel() {
+    constructor(initial: String) : this(SavedStateHandle(mapOf(KEPT to Bundle().apply { putString("sample", initial) })))
+
+    private val earlier: Bundle? = kept[KEPT]
 
     internal val iui = InteractiveUi()
-    internal var allowed by mutableStateOf(true)
-    internal var session by mutableStateOf(Session(iui, initial, stream = false))
+
+    /** Also kept, or a forbidden action would be allowed again by itself. */
+    internal var allowed by mutableStateOf(earlier?.getBoolean("allowed", true) ?: true)
+    internal var session by mutableStateOf(
+        Session(iui, earlier?.getString("sample") ?: "memory-calculator", stream = false, earlier),
+    )
         private set
+
+    init {
+        kept.setSavedStateProvider(KEPT) { session.keep().apply { putBoolean("allowed", allowed) } }
+    }
 
     internal fun show(sample: String, stream: Boolean = false) {
         // Choosing what is already open must not clear it.
@@ -94,15 +109,52 @@ class ExampleState(initial: String) : ViewModel() {
     public override fun onCleared() {
         iui.close()
     }
+
+    private companion object {
+        const val KEPT = "example"
+    }
 }
 
 /** One interface on the screen, with what its host knows about it. */
-internal class Session(iui: InteractiveUi, val sample: String, val stream: Boolean) {
+internal class Session(iui: InteractiveUi, val sample: String, val stream: Boolean, earlier: Bundle? = null) {
     val ui = iui.open()
 
     /** Set for the sample that is a whole answer and not one interface. */
     val reply = if (sample == ANSWER) iui.readReply() else null
-    val log = mutableStateListOf<String>()
+    val log = mutableStateListOf<String>().apply { addAll(earlier?.getStringArrayList("log").orEmpty()) }
+
+    /** What was entered before, until there is an interface to put it in. */
+    private var waiting: List<String>? = earlier?.getStringArrayList("input")
+
+    private val interfaces: List<Interface>
+        get() = reply?.parts?.filterIsInstance<ReplyPart.Interactive>()?.map { it.ui } ?: listOf(ui)
+
+    /** What Android should keep. The sample itself is part of the app. */
+    fun keep() = Bundle().apply {
+        putString("sample", sample)
+        putStringArrayList("log", ArrayList(log))
+        putStringArrayList("input", ArrayList(waiting ?: interfaces.map(::entered)))
+    }
+
+    /** Empty when there is nothing to keep, because the place still counts. */
+    private fun entered(ui: Interface): String = try {
+        if (ui.status == Status.Ready) ui.saveInput() else ""
+    } catch (_: InteractiveUiException) {
+        // Too large. Losing it is better than a crash in the background.
+        ""
+    }
+
+    private fun restore() {
+        for ((ui, input) in interfaces.zip(waiting.orEmpty())) {
+            if (input.isEmpty()) continue
+            try {
+                ui.restoreInput(input)
+            } catch (_: InteractiveUiException) {
+                // An update of the app changed this sample. It starts afresh.
+            }
+        }
+        waiting = null
+    }
 
     private var received = 0
 
@@ -112,7 +164,10 @@ internal class Session(iui: InteractiveUi, val sample: String, val stream: Boole
         val piece = source.drop(received).take(count)
         reply?.push(piece) ?: ui.push(piece)
         received += piece.length
-        if (received == source.length) reply?.end() ?: ui.end()
+        if (received == source.length) {
+            reply?.end() ?: ui.end()
+            restore()
+        }
         return true
     }
 

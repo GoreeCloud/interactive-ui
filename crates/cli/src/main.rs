@@ -14,7 +14,8 @@ Validate, compile and preview InteractiveUI interfaces.
 Usage:
   iui validate FILE [--lenient] [--json]
   iui compile FILE [--lenient] [--compact]
-  iui preview FILE [--lenient] [--json] [--set NAME=VALUE | --press ID]...
+  iui preview FILE [--lenient] [--json | --save] [--restore SAVED]
+              [--set NAME=VALUE | --press ID]...
   iui reply FILE [--json]
   iui guide
   iui components [--json]
@@ -27,6 +28,8 @@ For `reply`, it is a model's whole answer, with interfaces in ```iui blocks.
   --lenient    Replace components that fail their checks with readable text
   --set        Enter a value, as a user would, in the control bound to NAME
   --press      Press the button with this id; external actions are only shown
+  --restore    Start with the input that an earlier --save printed to SAVED
+  --save       Print what was entered, to keep, instead of the view
   --json       Print machine-readable output
   --compact    Omit whitespace from the compiled JSON
 
@@ -49,6 +52,8 @@ struct Options {
     lenient: bool,
     json: bool,
     compact: bool,
+    save: bool,
+    restore: Option<String>,
     steps: Vec<Step>,
 }
 
@@ -127,6 +132,8 @@ fn parse_options(args: &[String]) -> Result<Options, Failure> {
             "--lenient" => options.lenient = true,
             "--json" => options.json = true,
             "--compact" => options.compact = true,
+            "--save" => options.save = true,
+            "--restore" => options.restore = Some(value("a file")?),
             "--press" => options.steps.push(Step::Press(value("a component id")?)),
             "--set" => {
                 let pair = value("NAME=VALUE")?;
@@ -376,6 +383,9 @@ fn read_value(current: &Value, text: &str) -> Option<Value> {
 }
 
 fn preview(options: &Options) -> Result<String, Failure> {
+    if options.save && options.json {
+        return Err(Failure::Usage("use either --save or --json".into()));
+    }
     let (document, warnings) = load(options)?;
     warn(&warnings);
     let mut ui = Instance::new(
@@ -385,6 +395,12 @@ fn preview(options: &Options) -> Result<String, Failure> {
         "preview",
         1,
     );
+    if let Some(path) = &options.restore {
+        let saved = String::from_utf8(read_source(path, Limits::default().source_bytes)?)
+            .map_err(|_| Failure::Rejected("the saved input is not UTF-8".into()))?;
+        ui.restore_input(&saved)
+            .map_err(|e| Failure::Rejected(e.to_string()))?;
+    }
     let mut requests = Vec::new();
     for step in &options.steps {
         let event = match step {
@@ -412,6 +428,12 @@ fn preview(options: &Options) -> Result<String, Failure> {
             Failure::Rejected(format!("`{}`: {e}", target.escape_debug()))
         })?;
         requests.extend(outcome.requests);
+    }
+    if options.save {
+        return ui
+            .save_input()
+            .map(|saved| saved + "\n")
+            .map_err(|e| Failure::Rejected(e.to_string()));
     }
     let rendered = ui.render();
     let params = |params: &std::collections::BTreeMap<String, Value>| {

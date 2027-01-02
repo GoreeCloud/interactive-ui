@@ -52,6 +52,28 @@ test("snapshots change only when the interface does", () => {
   assert.equal(changes, 1);
 });
 
+test("saved input moves to a new instance without its permissions", () => {
+  const gate = broker();
+  const ui = open();
+  gate.grant({ instance: ui.id, action: "svc.run", expiresAt: 1_000 });
+  ui.input("n", 7);
+  const [document, saved] = [ui.document(), ui.saveInput()];
+  ui.close();
+
+  const again = iui.restore(document);
+  let changes = 0;
+  again.subscribe(() => changes++);
+  assert.deepEqual(again.restoreInput(saved), ["n"]);
+  assert.equal(again.snapshot().view[0].value, 7);
+  assert.deepEqual(again.restoreInput(saved), []);
+  assert.equal(changes, 1);
+  const [request] = again.press("go").requests;
+  assert.equal(request.instance, again.id);
+  assert.notEqual(request.instance, ui.id);
+  assert.throws(() => gate.submit(request, request.revision, 1), refused("not-granted"));
+  assert.throws(() => iui.open().saveInput(), refused("incomplete"));
+});
+
 test("a stream shows components early and accepts input only at the end", async () => {
   const ui = iui.open();
   const seen = [];

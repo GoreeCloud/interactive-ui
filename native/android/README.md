@@ -1,6 +1,6 @@
 # InteractiveUI for Android
 
-Internal document revision: rev.5. External document version: 0.5.0. Last edited: 2026-12-23T22:11:41+00:00.
+Internal document revision: rev.6. External document version: 0.6.0. Last edited: 2027-01-01T23:28:54+00:00.
 
 Draws InteractiveUI interfaces with Jetpack Compose on Android 8.0 and later. Not published yet; build it from this repository.
 
@@ -26,6 +26,20 @@ fun Reply(ui: Interface, broker: Broker, execute: suspend (Permit) -> Any?) {
 ```
 
 Android builds a new screen when the phone is turned or changes to dark mode. Keep `InteractiveUi`, your interfaces and brokers in a `ViewModel`, as the example does, so that nobody loses their input.
+
+Android also ends apps in the background. To keep input then, save it and put it back when the same interface is ready again:
+
+```kotlin
+class Screen(kept: SavedStateHandle) : ViewModel() {
+    private val earlier = kept.get<Bundle>("ui")?.getString("input")
+    val ui = iui.open().apply { push(source); end(); earlier?.let { restoreInput(it) } }
+    init {
+        kept.setSavedStateProvider("ui") { Bundle().apply { putString("input", ui.saveInput()) } }
+    }
+}
+```
+
+`saveInput` needs an interface that is `Ready`, and `restoreInput` throws if the text does not fit. Saved input can be as large as a source, 256 KiB, while Android allows about 1 MB for everything an app keeps this way. Store many or large interfaces in your own files, protected like the conversation they belong to. Permissions are not saved: grant again what the new instance may do, and keep a withdrawn permission withdrawn.
 
 Create one `InteractiveUi` for the app and call `open()` for each interface. `push` text as it arrives, then call `end`. Every object can be used from any thread. `broker.grant` decides what an interface may ask for; without a grant, everything outside the interface is denied.
 
@@ -70,4 +84,4 @@ export GC_UI_SOURCE=/path/to/gc-ui
 gradle :example:testDebugUnitTest :example:assembleDebug
 ```
 
-The UI tests save screenshots in `example/build/shots`. The same tests run on a connected device with `gradle connectedDebugAndroidTest`.
+The UI tests save screenshots in `example/build/shots`. The same tests run on a connected device with `gradle connectedDebugAndroidTest`. `scripts/android-ended-app.py APK` ends the example on a device and checks that input is still there.

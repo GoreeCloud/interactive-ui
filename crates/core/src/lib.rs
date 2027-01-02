@@ -40,6 +40,7 @@ mod lexer;
 mod limits;
 mod reply;
 mod runtime;
+mod saved;
 mod text;
 mod value;
 
@@ -54,5 +55,6 @@ pub use guide::guide;
 pub use limits::Limits;
 pub use reply::{ReplyPart, ReplyReader};
 pub use runtime::{ActionRequest, Event, EventError, Instance, Outcome, RenderNode};
+pub use saved::SavedInputError;
 pub use text::to_text;
 pub use value::{Type, Value};

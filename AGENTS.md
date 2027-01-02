@@ -1,6 +1,6 @@
 # Repository agent instructions
 
-Internal document revision: rev.4. External document version: 0.3.0. Last edited: 2026-12-22T18:45:38+00:00.
+Internal document revision: rev.5. External document version: 0.4.0. Last edited: 2027-01-01T23:28:54+00:00.
 
 Scope: entire repository.
 
@@ -17,6 +17,7 @@ Scope: entire repository.
 - `guide` is generated from the catalog. Describe new components and functions there, never in a separate prompt, and keep it short: every request to a model pays for it.
 - Renderers draw text as text, get appearance from a `Theme`, keep confirmation outside the interface, and never rely on color alone.
 - Set `PLAYWRIGHT_SKIP_BROWSER_GC=1` when installing browsers on a shared computer. Otherwise Playwright deletes browsers that other projects use.
+- Saved input never carries identity, grants or requests. Whatever a running interface can hold must be restorable; the generated tests check that.
 - Distinguish planned from verified behavior in all documentation.
 
 ## Checks
@@ -33,7 +34,7 @@ npm test -w apps/example
 node scripts/build-android.mjs
 ```
 
-[InteractiveUI for Android](native/android/README.md) lists the Android commands. CI also runs those tests on an emulator.
+[InteractiveUI for Android](native/android/README.md) lists the Android commands. CI also runs those tests on an emulator, and `scripts/android-ended-app.py` ends the example there and opens it again.
 
 `node test/shots.mjs OUT` in `apps/example` saves screenshots. The Android tests save theirs in `native/android/example/build/shots`. Look at them after any change to how things are drawn.
 

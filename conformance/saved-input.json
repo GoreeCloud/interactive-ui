@@ -1,0 +1,152 @@
+[
+  {
+    "name": "nothing was entered",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{}}",
+    "restored": []
+  },
+  {
+    "name": "one value",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":60}}",
+    "restored": [
+      "services"
+    ]
+  },
+  {
+    "name": "numbers and a switch",
+    "interface": "what-if",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"SavingsPlan\",\"version\":\"1.2.0\",\"input\":{\"monthly\":212.5,\"rate\":0.0,\"detailed\":true}}",
+    "restored": [
+      "detailed",
+      "monthly",
+      "rate"
+    ]
+  },
+  {
+    "name": "text with quotes, lines and other scripts",
+    "interface": "external-action",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"ServiceControls\",\"version\":\"0.1\",\"input\":{\"reason\":\"It said \\\"no\\\"\\n\u0645\u0631\u062d\u0628\u0627 \ud83d\ude00\"}}",
+    "restored": [
+      "reason"
+    ]
+  },
+  {
+    "name": "a value an action made",
+    "interface": "external-action",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"ServiceControls\",\"version\":\"0.1\",\"input\":{\"count\":3}}",
+    "restored": [
+      "count"
+    ]
+  },
+  {
+    "name": "beyond the range of the control",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":900}}",
+    "restored": [
+      "services"
+    ]
+  },
+  {
+    "name": "an integer written as a number",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":60.0}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "a fraction for an integer",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":1.5}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "text for an integer",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":\"60\"}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "no value",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":null}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "one good and one bad value",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":60,\"capacity\":true}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "an unknown variable",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"servers\":60}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "a calculated value",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"required\":1.0}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "text that disguises its direction",
+    "interface": "external-action",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"ServiceControls\",\"version\":\"0.1\",\"input\":{\"reason\":\"a\u202eb\"}}",
+    "refused": "does-not-fit"
+  },
+  {
+    "name": "another interface",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"SavingsPlan\",\"version\":\"1.2.0\",\"input\":{}}",
+    "refused": "other-interface"
+  },
+  {
+    "name": "another version",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.2\",\"input\":{}}",
+    "refused": "other-interface"
+  },
+  {
+    "name": "another protocol",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.2\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{}}",
+    "refused": "unreadable"
+  },
+  {
+    "name": "a grant",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{},\"grants\":[]}",
+    "refused": "unreadable"
+  },
+  {
+    "name": "a missing member",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\"}",
+    "refused": "unreadable"
+  },
+  {
+    "name": "a repeated key",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":1,\"services\":2}}",
+    "refused": "unreadable"
+  },
+  {
+    "name": "an integer beyond the exact range",
+    "interface": "memory-calculator",
+    "saved": "{\"interactiveui\":\"0.1\",\"name\":\"MemoryCalculator\",\"version\":\"0.1\",\"input\":{\"services\":9007199254740993}}",
+    "refused": "unreadable"
+  },
+  {
+    "name": "not JSON",
+    "interface": "memory-calculator",
+    "saved": "services=60",
+    "refused": "unreadable"
+  },
+  {
+    "name": "nothing",
+    "interface": "memory-calculator",
+    "saved": "",
+    "refused": "unreadable"
+  }
+]

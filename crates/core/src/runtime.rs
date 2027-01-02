@@ -10,6 +10,7 @@ use crate::document::{Document, Node, Statement};
 use crate::expr::{Budget, EvalError, Expr};
 use crate::json::Json;
 use crate::limits::Limits;
+use crate::saved::{self, SavedInputError};
 use crate::value::{Type, Value};
 use std::collections::BTreeMap;
 use std::fmt;
@@ -215,6 +216,34 @@ impl Instance {
         self.derived.get(name)
     }
 
+    /// What the user changed, as text to keep and later give to
+    /// [`restore_input`](Self::restore_input). It contains what the user
+    /// wrote, so store it as carefully as the conversation it belongs to.
+    pub fn save_input(&self) -> Result<String, SavedInputError> {
+        saved::write(&self.document, &self.state, &self.limits)
+    }
+
+    /// Put saved input back. Everything the text does not mention returns to
+    /// its start. Either all of it is accepted or nothing changes.
+    ///
+    /// The instance keeps its own identity, so nothing that was permitted or
+    /// requested before is taken over. Returns the variables that changed.
+    pub fn restore_input(&mut self, saved: &str) -> Result<Vec<String>, SavedInputError> {
+        let next = saved::read(&self.document, saved, &self.limits)?;
+        let changed = self.changes(&next);
+        self.derived = self.derive(&next);
+        self.state = next;
+        Ok(changed)
+    }
+
+    /// State variables that differ in `next`.
+    fn changes(&self, next: &Store) -> Vec<String> {
+        next.iter()
+            .filter(|(name, value)| self.state.get(*name) != Some(value))
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+
     fn derive(&self, state: &Store) -> Derived {
         let mut budget = Budget::new(&self.limits);
         let mut derived = Derived::new();
@@ -265,11 +294,7 @@ impl Instance {
                     .map_err(EventError::Failed)?;
             }
         }
-        let changed = next
-            .iter()
-            .filter(|(name, value)| self.state.get(*name) != Some(value))
-            .map(|(name, _)| name.clone())
-            .collect();
+        let changed = self.changes(&next);
         self.sequence += requests.len() as u64;
         self.derived = self.derive(&next);
         self.state = next;

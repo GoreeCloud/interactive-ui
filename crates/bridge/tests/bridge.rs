@@ -83,6 +83,35 @@ fn a_stored_document_opens_ready_and_accepts_no_more_input() {
 }
 
 #[test]
+fn input_is_saved_and_restored() {
+    let bridge = &mut Bridge::default();
+    ok(bridge, r#"{"op":"open","id":"early","revision":1}"#);
+    for command in [
+        r#"{"op":"saveInput","handle":1}"#,
+        r#"{"op":"restoreInput","handle":1,"saved":""}"#,
+    ] {
+        assert_eq!(code(bridge, command), "incomplete");
+    }
+
+    let bridge = &mut Bridge::default();
+    ready(bridge);
+    ok(bridge, r#"{"op":"input","handle":1,"node":"n","value":7}"#);
+    let saved = ok(bridge, r#"{"op":"saveInput","handle":1}"#);
+    ok(bridge, r#"{"op":"input","handle":1,"node":"n","value":3}"#);
+    let restore = format!(
+        r#"{{"op":"restoreInput","handle":1,"saved":{}}}"#,
+        saved.to_compact()
+    );
+    assert_eq!(ok(bridge, &restore).to_compact(), r#"["n"]"#);
+    assert_eq!(ok(bridge, &restore).to_compact(), "[]");
+    assert_eq!(ok(bridge, r#"{"op":"saveInput","handle":1}"#), saved);
+    let wrong = r#"{"op":"restoreInput","handle":1,"saved":"{}"}"#;
+    assert_eq!(code(bridge, wrong), "unreadable");
+    let missing = r#"{"op":"restoreInput","handle":1}"#;
+    assert_eq!(code(bridge, missing), "invalid-command");
+}
+
+#[test]
 fn a_failed_stream_keeps_its_last_valid_view() {
     let bridge = &mut Bridge::default();
     ok(

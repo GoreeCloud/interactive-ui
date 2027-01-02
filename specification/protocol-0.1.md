@@ -1,6 +1,6 @@
 # InteractiveUI protocol 0.1
 
-Internal document revision: rev.1. External document version: 0.1.0. Last edited: 2026-12-22T11:49:03+00:00.
+Internal document revision: rev.2. External document version: 0.2.0. Last edited: 2027-01-01T23:28:54+00:00.
 
 **Status: draft, implemented by `interactive-ui-core` 0.1.0-alpha.1.** It can change without notice before a Beta release.
 
@@ -102,6 +102,23 @@ Every implementation must bound its input and work. The reference defaults are:
 
 Text must not contain control characters other than newline and tab, or the directional embedding and override characters U+202A to U+202E, which can disguise what is displayed.
 
-## 9. Not in this version
+## 9. Saved input
 
-Live data, repeated components, changing a delivered document, saving and synchronizing state, localization, links, images and media. See the [roadmap](../docs/ROADMAP.md).
+A host can keep what a user entered and put it back, for example after the system ended the app. Saved input is one JSON object:
+
+```json
+{"interactiveui":"0.1","name":"MemoryCalculator","version":"0.1","input":{"services":60}}
+```
+
+- `input` holds the state variables whose value differs from their `initial`, whether the user or an action changed them. Computed values are never saved.
+- It must not hold the instance identity, a grant, a request or a receipt. A restored interface is a new instance, and the host decides again what it may do.
+- An interface that is still arriving, or that was refused, has no saved input.
+- It is untrusted. A reader must refuse unknown members, another protocol version, another `name` or `version`, a variable that is not declared, a value of the wrong type, text with characters that section 8 forbids, and anything larger than a source. An integer may stand where a number is expected.
+- A value beyond the range of its control is accepted, because an action can set one too. Saved input can therefore change what an interface shows or asks for, but never what the host permits.
+- Restoring returns every variable that is not mentioned to its `initial`. It applies completely or changes nothing.
+
+The name and version only catch mistakes. The host must keep saved input together with the interface it came from, and protect it like the conversation it belongs to, because it contains what the user wrote. `conformance/saved-input.json` has accepted and refused examples.
+
+## 10. Not in this version
+
+Live data, repeated components, changing a delivered document, synchronizing state between devices, localization, links, images and media. See the [roadmap](../docs/ROADMAP.md).
