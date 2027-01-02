@@ -68,7 +68,9 @@ test("saved input moves to a new instance without its permissions", () => {
   assert.deepEqual(again.restoreInput(saved), []);
   assert.equal(changes, 1);
   const [request] = again.press("go").requests;
-  assert.throws(() => gate.submit(request, { revision: 1, now: 1 }), refused("not-granted"));
+  assert.equal(request.instance, again.id);
+  assert.notEqual(request.instance, ui.id);
+  assert.throws(() => gate.submit(request, request.revision, 1), refused("not-granted"));
   assert.throws(() => iui.open().saveInput(), refused("incomplete"));
 });
 
