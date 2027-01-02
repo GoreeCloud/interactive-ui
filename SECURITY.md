@@ -1,10 +1,16 @@
 # Security
 
-Internal document revision: rev.6. External document version: 0.5.0. Last edited: 2027-01-01T23:28:54+00:00.
+Internal document revision: rev.7. External document version: 0.5.0. Last edited: 2027-01-02T08:00:58+00:00.
 
 ## Report a problem
 
-Use GitHub's private vulnerability reporting if it is enabled for this repository. Otherwise ask for a private channel in an issue, without details. Do not put secrets or exploit details in public issues.
+Security problems in InteractiveUI go to **GoreeCloud Support**, like those of every GoreeCloud product. Please don't open a public issue.
+
+1. Open the [private form](https://github.com/GoreeCloud/support/security/advisories/new). Only GoreeCloud can read what you write there. You need a GitHub account.
+2. Write "InteractiveUI", and the version or the commit.
+3. Say what happens and how to make it happen again. Leave out passwords, keys and personal data, yours and those of other people.
+
+Support has no server of its own yet. Until it has, this form on GitHub takes its place.
 
 There is no release yet, so only the latest commit on `main` is maintained.
 
