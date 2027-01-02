@@ -32,7 +32,7 @@ Android also ends apps in the background. To keep input then, save it and put it
 ```kotlin
 class Screen(kept: SavedStateHandle) : ViewModel() {
     private val earlier = kept.get<Bundle>("ui")?.getString("input")
-    val ui = iui.open().apply { push(source); end(); earlier?.let(::restoreInput) }
+    val ui = iui.open().apply { push(source); end(); earlier?.let { restoreInput(it) } }
     init {
         kept.setSavedStateProvider("ui") { Bundle().apply { putString("input", ui.saveInput()) } }
     }
